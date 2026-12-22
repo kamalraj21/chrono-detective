@@ -1,6 +1,9 @@
 # Chrono Detective
 
-A time-travel whodunit for 1 to 4 players. One crime, three centuries: 1350, 1920 and 2030.
+A time-travel whodunit for 1 to 4 players. Each case takes place at three moments in time.
+
+- **Case 1, The Lotus Seal:** a theft that spans 1350, 1920 and 2030.
+- **Case 2, Murder at the Marigold:** one apartment block, one night, before, during and after a four-minute blackout. Read the residents' phones, and trust the parrot.
 
 - **Solo:** tap *Investigate alone*.
 - **Together:** tap *Play together*, open a case room, and let the others scan the QR code or type the 4-letter code. Each player takes one role.

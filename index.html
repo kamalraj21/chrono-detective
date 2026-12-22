@@ -477,6 +477,14 @@ setTimeout(function(){
   @media (max-width:720px){ #toasts{ top:calc(112px + var(--safeT)) !important; } }
   .inviteRow{ display:flex; gap:14px; align-items:center; margin-top:12px; } #qr{ width:128px; height:128px; border-radius:10px; flex:none; image-rendering:pixelated; } .inviteRow .small{ margin:0 0 10px; }
   #relinkNote{ display:none; position:fixed; left:50%; top:calc(118px + var(--safeT, 0px)); transform:translateX(-50%); z-index:43; background:#7a2232; color:#fff; font-weight:700; font-size:.88rem; padding:.55rem 1rem; border-radius:999px; white-space:nowrap; } body.relink #relinkNote{ display:block; }
+  /* ===== two cases, and the residents' phones ===== */
+  #casePick{ display:grid; grid-template-columns:1fr 1fr; gap:10px; width:min(88vw,420px); }
+  .caseCard{ font:inherit; text-align:left; color:#fff7e6; background:rgba(12,12,26,.72); border:1.5px solid rgba(255,255,255,.2); border-radius:16px; padding:12px 14px; cursor:pointer; } .caseCard b{ display:block; font-size:.95rem; line-height:1.25; margin-top:4px; } .caseCard span{ font-size:1.5rem; } .caseCard i{ font-style:normal; font-size:.74rem; color:rgba(255,247,230,.75); } .caseCard.on{ border-color:#e8c476; background:rgba(232,196,118,.2); box-shadow:0 0 22px rgba(232,196,118,.25); }
+  #btnChat{ display:none; } body.case2 #btnChat{ display:inline-flex; } body.case2 #btnView, body.case2 #btnTime{ display:none !important; } #btnChat.pulse{ animation:pulse 1.2s ease-in-out infinite; }
+  .chatCard{ display:flex; flex-direction:column; padding:16px !important; } #chatTabs{ display:flex; gap:8px; overflow-x:auto; padding:10px 0; scrollbar-width:none; } #chatTabs button{ font:inherit; font-size:1.3rem; flex:none; width:54px; height:54px; border-radius:16px; border:2px solid transparent; background:rgba(255,255,255,.1); cursor:pointer; position:relative; } #chatTabs button.on{ border-color:#e8c476; background:rgba(232,196,118,.2); } #chatTabs button.lock{ opacity:.5; } #chatTabs button.new::after{ content:""; position:absolute; right:4px; top:4px; width:11px; height:11px; border-radius:50%; background:#ff5a4a; }
+  #chatName{ font-weight:800; } #chatSub{ font-size:.76rem; color:rgba(255,247,230,.65); margin-bottom:8px; } #chatList{ background:#0f1a24; border-radius:16px; padding:12px; max-height:46vh; overflow-y:auto; display:flex; flex-direction:column; gap:8px; } .cm{ font:inherit; color:#f4efe4; text-align:left; border:2px solid transparent; background:#22313f; border-radius:4px 16px 16px 16px; padding:8px 12px; max-width:88%; align-self:flex-start; cursor:pointer; line-height:1.42; font-size:.94rem; } .cm.own{ align-self:flex-end; background:#1f4d45; border-radius:16px 4px 16px 16px; } .cm b{ display:block; font-size:.76rem; } .cm small{ display:block; font-size:.72rem; color:rgba(244,239,228,.62); margin-top:2px; } .cm.got{ border-color:#e8c476; background:#4a3a1c; } .cm.no{ animation:shake .4s ease; } #chatTip{ font-size:.86rem; color:#fde68a; min-height:2.6em; margin:10px 0 0; line-height:1.4; }
+  button.opt{ font:inherit; font-size:.88rem; font-weight:700; color:#fff7e6; }
+  @media (max-width:720px){ #team{ top:calc(116px + var(--safeT, 0px)); } }
 </style>
 </head>
 <body>
@@ -499,6 +507,7 @@ setTimeout(function(){
     </div>
     <div id="topRight" class="row right">
       <div id="btnCase" class="hbtn glass" title="Evidence board (J)">📌<span class="lbl">Board</span><span id="cfBadge" class="badge">0</span></div>
+      <div id="btnChat" class="hbtn glass" title="Residents' phones (P)">📱<span class="lbl">Phones</span></div>
       <div id="btnGadgets" class="hbtn glass" title="Gadgets (G)">🧰<span class="lbl">Gadgets</span><span class="badge shard">◆ <b id="shardCount">0</b></span></div>
       <div id="btnPing" class="hbtn glass" title="Signal your team">💬<span class="lbl">Signal</span></div>
       <div id="btnMore" class="hbtn glass" title="More">⋯<span class="lbl">More</span></div>
@@ -527,9 +536,10 @@ setTimeout(function(){
 
 <!-- Intro title card -->
 <div id="intro">
-  <div class="sub">One crime · three centuries</div>
+  <div class="sub">One crime · three moments in time</div>
   <h1 class="display">CHRONO DETECTIVE</h1>
-  <div class="sub" style="letter-spacing:.18em; opacity:.85;">Case 1 · The Lotus Seal</div>
+  <div class="sub" style="letter-spacing:.18em; opacity:.85;"><span data-k="tag"></span></div>
+  <div id="casePick"><button type="button" id="case1" class="caseCard"><span>🪷</span><b>The Lotus Seal</b><i>A theft across three centuries</i></button><button type="button" id="case2" class="caseCard"><span>🌼</span><b>Murder at the Marigold</b><i>One building. Everyone lies.</i></button></div>
   <div class="btns">
     <button type="button" id="btnSolo" class="hbtn glass on">🕵️ <span class="lbl" id="beginLbl1">Investigate alone</span></button>
     <button type="button" id="btnTeam" class="hbtn glass">👥 <span class="lbl">Play together</span></button>
@@ -575,7 +585,7 @@ setTimeout(function(){
 <!-- Briefing -->
 <div id="briefModal" class="overlay modal hide">
   <div class="card briefCard">
-    <div class="tagline">📡 Chief Inspector Kavya Nair · Case 1</div>
+    <div class="tagline">📡 Chief Inspector Kavya Nair</div>
     <div id="briefSlide"></div>
     <div class="briefNav"><span id="briefDots" class="dots"></span><div id="briefGo" class="btnPrimary">Next ▸</div></div>
   </div>
@@ -584,7 +594,7 @@ setTimeout(function(){
 <div id="caseModal" class="overlay modal hide">
   <div class="card wide boardCard">
     <div class="cfHead">
-      <div><div class="tagline">Case 1 · The Lotus Seal</div><div class="display ctitle">Evidence board · <span id="cfCount"></span></div></div>
+      <div><div class="tagline" data-k="tag"></div><div class="display ctitle">Evidence board · <span id="cfCount"></span></div></div>
       <div class="row" style="gap:8px; align-items:center"><span class="shardPill">◆ <b id="bdShards">0</b></span><div id="cfClose" class="iconBtn">✕</div></div>
     </div>
     <div id="bdDeds" class="deds"></div>
@@ -614,7 +624,7 @@ setTimeout(function(){
 <!-- Final confrontation -->
 <div id="confrontModal" class="overlay modal hide">
   <div class="card wide confrontCard">
-    <div class="cfHead"><div><div class="tagline">Final confrontation</div><div class="display ctitle">The Lotus Seal</div></div><div class="row" style="gap:8px; align-items:center"><span id="cfHearts" class="hearts"></span><div id="cfxClose" class="iconBtn">✕</div></div></div>
+    <div class="cfHead"><div><div class="tagline">Final confrontation</div><div class="display ctitle" data-k="title"></div></div><div class="row" style="gap:8px; align-items:center"><span id="cfHearts" class="hearts"></span><div id="cfxClose" class="iconBtn">✕</div></div></div>
     <div id="cfStage"></div>
   </div>
 </div>
@@ -622,7 +632,7 @@ setTimeout(function(){
 <div id="endModal" class="overlay modal hide">
   <div class="card endCard">
     <div class="stampBig">CASE CLOSED</div>
-    <div class="display ctitle" style="text-align:center">The Lotus Seal is found</div>
+    <div class="display ctitle" style="text-align:center" data-k="end"></div>
     <div class="rankLbl">Case rating</div><div id="endRank" class="rank display"></div>
     <div id="endStats" class="stats3 four"></div>
     <div id="endXP" class="rankLbl" style="color:#86efac; font-size:.9rem; letter-spacing:.04em; text-transform:none"></div><div id="endBadges"></div>
@@ -636,7 +646,7 @@ setTimeout(function(){
 <div id="team"></div>
 <div id="pings"></div>
 <div id="coopModal" class="overlay modal hide"><div class="card wide">
-  <div class="cfHead"><div><div class="tagline">2 to 4 detectives · one crime · three centuries</div><div class="display ctitle">Play together</div></div><button type="button" id="coopClose" class="iconBtn">✕</button></div>
+  <div class="cfHead"><div><div class="tagline">2 to 4 detectives · one crime · three moments in time</div><div class="display ctitle">Play together</div></div><button type="button" id="coopClose" class="iconBtn">✕</button></div>
   <div id="coopA">
     <label class="fld">Detective name<input id="nickIn" maxlength="14" autocomplete="off" placeholder="Shown to your team"/></label>
     <button type="button" id="coopBack" class="btnPrimary big" style="display:none; margin-bottom:10px"></button>
@@ -654,7 +664,7 @@ setTimeout(function(){
   <p id="coopMsg" role="status"></p>
 </div></div>
 <div id="lockModal" class="overlay modal hide"><div class="card lockCard">
-  <div class="cfHead"><div><div class="tagline">The Founders’ pillar · <span id="lockPips"></span></div><div id="lockName" class="display ctitle"></div></div><button type="button" id="lockClose" class="iconBtn">✕</button></div>
+  <div class="cfHead"><div><div class="tagline"><span data-k="lock"></span> · <span id="lockPips"></span></div><div id="lockName" class="display ctitle"></div></div><button type="button" id="lockClose" class="iconBtn">✕</button></div>
   <div id="lockBody"></div>
 </div></div>
 <div id="careerModal" class="overlay modal hide"><div class="card wide">
@@ -663,6 +673,7 @@ setTimeout(function(){
   <div class="tagline">Badges</div><div id="crBadges"></div><div class="tagline" style="margin-top:16px">Rank rewards</div><div id="crPerks"></div>
 </div></div>
 <div id="shareModal" class="overlay modal hide"><div class="card shareCard"><img id="shareImg" alt="Badge card"/><div class="endBtns"><button type="button" id="shareClose" class="btnGhost">Close</button><button type="button" id="shareSave" class="btnPrimary">Save the picture</button></div></div></div>
+<div id="chatModal" class="overlay modal hide"><div class="card chatCard"><div class="cfHead"><div class="tagline">📱 The residents’ phones</div><button type="button" id="chatClose" class="iconBtn">✕</button></div><div id="chatTabs"></div><div id="chatName"></div><div id="chatSub"></div><div id="chatList"></div><p id="chatTip" role="status"></p></div></div>
 <div id="relinkNote" role="status">📡 Reconnecting to your team…</div>
 
 <!-- Story card -->
@@ -730,15 +741,15 @@ setTimeout(function(){
       <div id="btnHelpClose" class="hbtn glass">✕</div>
     </div>
     <ul class="help">
-      <li><b>Goal:</b> find out who took the Lotus Seal, and prove it.</li>
+      <li><b>Goal:</b> find out who did it, and prove it.</li>
       <li><b>Move:</b> WASD or ↑↓ to walk, ←→ to turn, Shift to run, T to change camera, drag to look. Phone: left thumb joystick, swipe on the right to look.</li>
       <li><b>Investigate:</b> walk up to people and glowing rings, then tap the gold button (or press E). Ring colours show the gadget you need: 🔍 look, 🔦 UV torch, 🔬 scanner, ⏳ chrono-echo.</li>
       <li><b>Catch lies:</b> in a conversation choose 🎤 <i>Hear their account</i>, then 📎 <i>Present evidence</i> that contradicts it.</li>
       <li><b>Evidence board (J):</b> tap two clues that explain each other and connect them. Four deductions unlock the final confrontation.</li>
       <li><b>Gadgets (G):</b> spend ◆ chrono shards, earned by good detective work, to unlock and upgrade your kit, or to call the inspector for a hint.</li>
-      <li><b>Founders’ pillar:</b> the same pillar stands in all three eras. Each era shows one part of a Time Lock: the order, the key, or the lock itself.</li>
-      <li><b>Play together:</b> 2 to 4 detectives, one role each. Teammates in another century appear as blue echoes. Use 💬 to signal.</li>
-      <li><b>Time travel:</b> the dial or keys 1–3 jump between 1350, 1920 and 2030 at the same street.</li>
+      <li><b>Time Locks:</b> the Founders’ pillar (case 1) and the lobby clock (case 2) stand in the same place at all three times. Each time shows one part of a Time Lock: the order, the key, or the lock itself.</li>
+      <li><b>Play together:</b> 2 to 4 detectives, one role each. Teammates in another time appear as blue echoes. Use 💬 to signal.</li>
+      <li><b>Time travel:</b> the dial or keys 1–3 jump between the three times, at the same spot. In case 2, open 📱 to read the residents’ phones.</li>
       <li><b>Credits:</b> characters from KayKit Adventurers by Kay Lousberg (CC0). Robot by Tomás Laulhé (CC0). Sky lighting from Poly Haven (CC0). Birds, horse and textures from the three.js example library.</li>
     </ul>
   </div>
@@ -3082,6 +3093,453 @@ function angDist(a,b){ let d = Math.abs(a-b) % TAU; return d > PI ? TAU - d : d;
 function sstep(a,b,x){ const t = Math.min(1, Math.max(0, (x-a)/(b-a))); return t*t*(3-2*t); }
 function polar(a,r){ return new THREE.Vector3(Math.cos(a)*r, 0, Math.sin(a)*r); }
 function mulberry(seed){ let t = seed>>>0; return function(){ t += 0x6D2B79F5; let r = Math.imul(t ^ t>>>15, 1|t); r ^= r + Math.imul(r ^ r>>>7, 61|r); return ((r ^ r>>>14)>>>0)/4294967296; }; }
+/* ============================ CHRONO DETECTIVE ============================ */
+/* Two cases share one engine. Eras are the engine's three slots: 0, 2 and 5. */
+const CASE_ERAS = [0, 2, 5];
+const SW = 3*PI/4;                                  // the southwest stairway: the heart of case 1
+const TILE = [-2.7, 18.5];                          // the floor tile beside the display case
+const GADGETS = {
+  uv:      { icon:'🔦', name:'UV Torch',       desc:'Reveals dust, prints and traces invisible to the eye.', owned:1, up:[ { cost:2, name:'Wide Beam', desc:'UV traces glow bigger and brighter, easier to spot.' } ] },
+  scanner: { icon:'🔬', name:'Forensic Scanner', desc:'Analyses what something is made of, and how old it is.', owned:1, up:[ { cost:3, name:'Deep Scan', desc:'Every scan earns +1 bonus ◆.' } ] },
+  echo:    { icon:'⏳', name:'Chrono-Echo',     desc:'Replays the last moments of the past at a spot.', owned:0, unlock:3, up:[ { cost:3, name:'Long Echo', desc:'Echoes play in slow motion with a clearer view.' } ] },
+  pulse:   { icon:'💓', name:'Pulse Reader',    desc:"Shows when someone's heart races during their testimony.", owned:0, unlock:3, up:[ { cost:3, name:'Truth Lens', desc:'Glows on the evidence that breaks a lie.' } ] },
+  drone:   { icon:'🛸', name:'Scout Drone',     desc:'Marks every open lead around you with a beam of light.', owned:0, unlock:4, rank:2, up:[] }
+};
+const SHARDS = { clue:1, lie:2, deduction:2, solve:5, hint:1 };
+const CASE1 = {
+  n:1, title:'The Lotus Seal', suffix:' AD', at:'in', travel:'century', pillar:[-25.5, 25.5], lockName:'The Founders’ pillar', lockSay:'the Founders’ pillar', lockIcon:'🌀',
+  liars:['arjun','meera','farid'], start:'case2030',
+  clues:{
+    c_case:      { era:5, icon:'🔒', title:'An unbroken case', sum:'Opened with a staff code, not forced.', text:'The glass is intact and the lock shows a clean code opening. Whoever did this knew the code.', pts:{} },
+    c_uvtrail:   { era:5, icon:'🔦', title:'Glowing footprints', sum:'UV shows green dust prints from the floor tile to the case.', text:'Under UV the floor lights up: dusty footprints run from the stone tile beside the case, to the case, and back. Nobody came through a door.', pts:{} },
+    c_echo:      { era:5, icon:'⏳', title:'Echo of 02:09', sum:'A figure in a fur cap rose through the floor tile and took the seal.', text:'The chrono-echo replays 02:09: the tile lifts, a broad figure in a fur cap climbs out, taps a card on the lock, takes the seal and sinks back down.', pts:{ farid:2 } },
+    c_code:      { era:5, icon:'🤖', title:'Code 4471 at 02:14', sum:"Leo's staff code opened the case.", text:"LOTUS-7's log: the case was opened at 02:14 with maintenance code 4471. The code belongs to Leo Tanaka, the drone engineer.", pts:{ arjun:2 } },
+    c_tremor:    { era:5, icon:'📈', title:'A tremor below', sum:'At 02:09 something moved under the floor tile.', text:"All doors stayed shut all night. At 02:09 the floor sensors felt a tremor under the tile beside the case. LOTUS-7 logged it as a 'tram ghost'.", pts:{} },
+    c_robot_photo:{ era:5, icon:'📸', title:'Photo log, 22:04', sum:"Leo's jacket, badge clipped on, hung at Felix's stall.", text:"LOTUS-7's photo log at 22:04: Leo carrying crates for Felix. His jacket, with the staff badge clipped on, hangs on the stall's hook.", pts:{ farid:1 } },
+    c_alibi:     { era:5, icon:'🛸', title:"Leo's alibi", sum:'At 02:14 Leo was flying 400 drones in front of a crowd.', text:'The flight log and a festival crew of thirty place Leo at the drone desk from 01:30 to 03:00. One of the drones spelled his name wrong.', pts:{ arjun:-3 } },
+    c_badge:     { era:5, icon:'🪪', title:'The borrowed badge', sum:"Leo's badge sat at Felix's stall for twenty minutes.", text:"Leo admits he left his jacket and badge at Felix's stall for twenty minutes while moving crates. When he got it back, he didn't check it.", pts:{ farid:2 } },
+    c_farid:     { era:5, icon:'💢', title:"Felix's grudge", sum:'Felix says the seal belonged to his family.', text:"Dr. Okafor: Felix has argued for years that the seal belonged to his ancestor before the city 'borrowed' it.", pts:{ farid:1 } },
+    c_meera_told:{ era:5, icon:'🤫', title:"Mira's slip", sum:'Mira told Felix about the sealed 1920 hatch.', text:"Mira admits that three weeks ago Felix asked about 'family history', and she showed him the old 1920 hatch in the dome basement. It sits right under the floor tile.", pts:{ farid:1, meera:-1 } },
+    c_motive:    { era:5, icon:'🔥', title:'A birthright', sum:"Felix: 'The seal was ours before it was theirs.'", text:"Cornered, Felix snaps: his great-grandfather Augustus always said the seal belonged to the Quills, and the city stole it.", pts:{ farid:2 } },
+    c_dust:      { era:5, icon:'🔬', title:'Tram-brass dust', sum:'Scanner: the green dust is 1920s tram-cable brass.', text:'Verdigris from 1920s tram-cable brass. The trail runs out of the southwest stairway and stops dead against its lowest steps.', pts:{} },
+    c_keytag:    { era:5, icon:'🔑', title:'A key tag under the rug', sum:"Felix's stall hides a 1920 'Conduit 7' key tag.", text:"Under a rug on Felix's counter: a brass tag stamped 'CITY TRAMWAYS · CONDUIT 7 · 1920'. Fresh fingerprints. The price sticker says 'NOT FOR SALE, STOP ASKING'.", pts:{ farid:2 } },
+    c_vault:     { era:0, icon:'🏛️', title:'The vault is real', sum:'A pilgrims\' vault lies under the southwest stair.', text:"Master Bruno is building a pilgrims' vault under the southwest stair. Press the seven-petal lotus stone on the third step to open it.", pts:{} },
+    c_oath:      { era:0, icon:'🤝', title:"The Quills' oath", sum:'The Quills swore the vault belongs to the city.', text:"Osric Quill, 1350: 'We guard the stair. Whatever lies beneath belongs to the city, never to us.'", pts:{} },
+    c_stone:     { era:0, icon:'🪷', title:'The seven-petal stone', sum:"The third step's lotus stone opens the vault.", text:'A freshly carved seven-petal lotus. Pressed, it sinks with a click, and cold air breathes out from below.', pts:{} },
+    c_conduit:   { era:2, icon:'🚇', title:'Conduit 7', sum:'A 1920 tunnel runs from the vault to the dome.', text:"Engineer Voss: the tramways found an old vault under the southwest stair and ran Conduit 7 from it to the Grand Dome's basement.", pts:{} },
+    c_watchman:  { era:2, icon:'🗝️', title:'Two key tags', sum:'Night watchman Augustus Quill held the second key.', text:'Only two Conduit 7 key tags exist: one at the tram office, one with night watchman Augustus Quill.', pts:{ farid:1 } },
+    c_photo:     { era:2, icon:'📷', title:'The photograph', sum:'1920: Augustus Quill at the hatch, key tag on his belt.', text:"Ada's photograph: watchman Augustus Quill standing proudly at the open hatch, the brass key tag on his belt.", pts:{ farid:1 } },
+    c_hatch:     { era:2, icon:'🕳️', title:'The open hatch', sum:'1920: Conduit 7 → Grand Dome.', text:"An open hatch at the foot of the southwest stair, lined with new brass cables. A sign reads 'CONDUIT 7 → GRAND DOME'.", pts:{} },
+    c_hg1:       { era:0, icon:'📜', title:"The mason's patron", sum:'1350: a stranger in a strange coat paid for the vault, in advance.', text:"The pillar opens on a mason's note: 'A traveller paid for the vault before anyone had asked for one. His coat shone like water. He said: they will need it in seven hundred years.'", pts:{} },
+    c_hg2:       { era:2, icon:'🎫', title:'The second tag', sum:'1920: the same stranger gave Augustus Quill his key.', text:"A tram ticket, stamped on the back: 'Second tag to A. Quill, by order of the gentleman in the glass coat. He has not aged since my grandfather drew him.'", pts:{ farid:1 } },
+    c_hg3:       { era:5, icon:'⌛', title:'A note to Felix', sum:"2030: 'Take back what is yours.' Signed: the Hourglass.", text:"A message sent to Felix three weeks ago, from an address that does not exist yet: 'Take back what is yours. The tile opens at 02:09. Signed, the Hourglass.'", pts:{ farid:1 } }
+  },
+  npcs:{
+    meera: { era:5, name:'Dr. Mira Okafor', role:'Curator, Mandala Museum', model:'Mage', hide:['Mage_Hat','Mage_Cape'], tint:{ hue:150, sat:1.1, light:1.05, skin:0.46 }, acc:['glasses'],
+      at:[ 5.2, 20.5 ], face:[0, 18.5], anim:'Idle', suspect:true, mood:'😟',
+      greet:'Detective. That seal survived seven hundred years of raiders and fires. It did not survive one festival and a man selling glow sticks.',
+      topics:[
+        { q:'Walk me through last night.', a:'I locked the case at midnight and went home. At four this morning LOTUS-7 found it open. It needs a staff code, and mine was never used. And it is "whose code", detective, not "who\'s code". I saw your notes.' },
+        { q:'Who would want the seal?', a:"Collectors, mostly. But the loudest is Felix Quill, the antiques man by the southwest stair. He says it was his family's. He says it in capital letters.", gives:'c_farid' },
+        { q:'Any legends about the seal?', a:"The founders supposedly hid the city's treasures in a pilgrims' vault. Nobody has found it. Three people have written very bad books about it." }
+      ],
+      testimony:{ claim:'Nobody could get in from below. There is no other way into this dome.', lie:true,
+        press:"Twelve years I've worked here. Every door is on camera. Below us is solid stone and one very lost pigeon.",
+        accept:['c_tremor','c_uvtrail','c_echo','c_conduit','c_hatch'],
+        wrong:'Interesting. Wrong, but interesting.',
+        broke:"...Fine. There's a 1920 hatch in the basement, right under that floor tile. Three weeks ago Felix asked about his 'family history', and I showed it to him. He brought cake. I am weak around cake.",
+        gives:'c_meera_told', mood:'😰' } },
+    lotus7: { era:5, name:'LOTUS-7', role:'Heritage guide robot', model:'RobotExpressive', robot:true,
+      at:[ -5.6, 21.2 ], face:[0, 18.5], anim:'Idle', suspect:true, mood:'🤖',
+      greet:'GOOD MORNING. I AM LOTUS-7. I GUIDE VISITORS. I DO NOT LIE. MOSTLY.',
+      topics:[
+        { q:'Who opened the case?', a:'CASE OPENED 02:14. MAINTENANCE CODE 4471. CODE 4471 BELONGS TO LEO TANAKA, DRONE ENGINEER. HE OWES ME A BATTERY.', gives:'c_code' },
+        { q:'Did anyone use the doors?', a:"NEGATIVE. ALL DOORS SHUT 00:00 TO 06:00. AT 02:09 MY FLOOR SENSORS FELT A TREMOR UNDER THE TILE BESIDE THE CASE. I LOGGED IT AS 'TRAM GHOST'. I DID NOT INVESTIGATE. I HAVE SEEN FILMS.", gives:'c_tremor' },
+        { q:'What did you record last night?', needs:['c_code'], a:"PHOTO LOG 22:04: LEO TANAKA CARRYING CRATES FOR FELIX QUILL. LEO'S JACKET AND BADGE HANG ON THE STALL HOOK. I NOTED: 'POOR BADGE HYGIENE'.", gives:'c_robot_photo' },
+        { q:'Could you have taken it?', a:'I AM 1.2 METRES TALL AND MY HANDS ARE FOAM. I AM ALSO OFFENDED.' }
+      ] },
+    arjun: { era:5, name:'Leo Tanaka', role:'Festival drone engineer', model:'Rogue', hide:['Rogue_Cape'], tint:{ hue:200, sat:1.25, light:1.05, skin:0.84 }, acc:['headset'],
+      polar:[0.32, 56], anim:'Idle', suspect:true, mood:'😬',
+      greet:"If this is about my code: I know how it looks. I didn't do it. I also didn't sleep. Or eat. Is that relevant? I can stop talking.",
+      topics:[
+        { q:'Where were you at 02:14?', needs:['c_code'], a:'At the drone desk, flying four hundred drones over the lotus lake. Thirty crew watched me. The flight log is public. So is the video of me crying when it worked.', gives:'c_alibi' },
+        { q:'What do you think of the seal?', a:"It's a gold stamp. I build things that fly. But the light show was for its 700th birthday, so... I did get it a card." }
+      ],
+      testimony:{ needs:['c_alibi'], claim:'My badge was on me all evening. I must have dropped it in the crowd after midnight.', lie:true,
+        press:"Crowds, fireworks, emotions. Things fall off. Buttons. Badges. Once, a shoe.",
+        accept:['c_robot_photo'],
+        wrong:"How does that prove anything about my badge? Genuinely asking. I'm stressed.",
+        broke:"Okay, okay. Around ten I helped Felix shift crates. I hung my jacket on his stall for twenty minutes, badge and all. He tipped me with a spoon. An antique spoon. I was embarrassed, so I didn't mention it.",
+        gives:'c_badge', mood:'😳' } },
+    farid: { era:5, name:'Felix Quill', role:'Antiques dealer', model:'Barbarian', hide:['Barbarian_Cape'], tint:{ hue:20, sat:0.9, light:0.95, skin:0.92 },
+      polar:[SW + 0.2, 61.5], face:[SW + 0.2, 70], anim:'Idle', suspect:true, mood:'😏',
+      greet:'Ah, the time detective. Buy a legend? Fifty credits, freshly polished. For you, sixty.',
+      topics:[
+        { q:'Tell me about your family.', a:"The Quills have kept this stall since the stair was built. We were its guardians. The city forgets. Families don't. We have a newsletter.", gives:'c_farid' },
+        { q:'Nice fur cap.', a:"Great-grandfather Augustus's. Keeps the dome's draughts off my head. Why, is it evidence now?" }
+      ],
+      testimony:{ claim:'I closed at eleven, went home and never came back. I slept like a stone.', lie:true,
+        press:'Ask my husband. Ask my cat. Both will tell you I snore. The cat has moved out over it.',
+        accept:['c_echo','c_keytag'],
+        wrong:"Cute. Doesn't put me anywhere near that case.",
+        broke:"...So what if I have the key? It was Augustus's. He told us the seal was ours before the city took it. Ours! It's in the newsletter!",
+        gives:'c_motive', mood:'😠' } },
+    ilango: { era:0, name:'Master Bruno', role:'Builder of the southwest stair', model:'Barbarian', hide:['Barbarian_Cape','Barbarian_Hat'], tint:{ hue:-35, sat:1.15, light:0.95, skin:0.7 },
+      polar:[SW - 0.17, 66.8], face:[SW, 60], anim:'Idle', mood:'🧱',
+      greet:'Mind the mortar! And do not ask me about the secret vault. ...I have said too much.',
+      topics:[
+        { q:'What are you building under the stair?', a:"Nothing! A very large nothing, with a door. ...You have honest eyes. A pilgrims' vault, to hide the city's treasures from raiders. Press the lotus stone on the third step, the one with seven petals. Tell nobody. I certainly won't.", gives:'c_vault' },
+        { q:'Who else knows?', needs:['c_vault'], a:'My guild. The baker. The baker\'s mother. And the Quills at the stall beside the stair, who swore to guard it. Ask Osric.' }
+      ] },
+    rahim: { era:0, name:'Osric Quill', role:'Stallkeeper and stair guardian', model:'Rogue_Hooded', hide:[], tint:{ hue:-92, sat:0.62, light:0.9, skin:0.88 },
+      polar:[SW + 0.2, 61.5], face:[SW + 0.2, 70], anim:'Idle', mood:'🙏',
+      greet:'Spices, cloth, good advice. The advice is free. You get what you pay for.',
+      topics:[
+        { q:'What do you guard here?', needs:['c_vault'], a:'So Bruno told you. Bruno tells everyone. We guard the stair, my children and theirs after them. What lies beneath belongs to the city, never to us. That is the oath.', gives:'c_oath' },
+        { q:'Is that a hard promise to keep?', a:'Only for a Quill who forgets it. I pray none of mine ever will. We are not a forgetful family. We may start a newsletter.' }
+      ] },
+    devraj: { era:2, name:'Edith Voss', role:'Chief engineer, City Tramways', model:'Knight', hide:['Knight_Helmet','Knight_Cape'], tint:{ sepia:0.65, hue:10, light:0.95, skin:0.92 },
+      polar:[SW + 0.12, 70], face:[SW, 66], anim:'Idle', mood:'🔧',
+      greet:'Careful. Those cables carry six hundred volts, and so does my temper.',
+      topics:[
+        { q:'Why dig under the southwest stair?', a:"There was a perfectly good vault down there with nothing in it but dust and a gold plate. Ideal for cables. We ran Conduit 7 from it straight to the Grand Dome's basement. You're welcome, civilisation.", gives:'c_conduit' },
+        { q:'Who has keys to Conduit 7?', needs:['c_conduit'], a:'Two brass tags. One at the tram office. The other with our night watchman, Augustus Quill. His family stall is right beside the hatch. He salutes it. I do not ask.', gives:'c_watchman' }
+      ] },
+    ada: { era:2, name:'Ada Bloom', role:'Photographer, City Gazette', model:'Mage', hide:['Mage_Cape','Mage_Hat'], tint:{ sepia:0.55, hue:-30, light:1.0, skin:0.7 },
+      polar:[SW - 0.07, 80], face:[SW, 70], anim:'Idle', mood:'📷',
+      greet:"Hold still. No, stiller. You have a face like a front page.",
+      topics:[
+        { q:'What are you photographing?', a:"The new conduit works, for Sunday's paper. Look at this plate: watchman Augustus Quill, proud as a peacock at the hatch, key tag on his belt. He asked me to get his good side. I'm still looking.", gives:'c_photo' },
+        { q:'Anything odd about the works?', a:'Only that nobody asked who built a vault under a staircase six centuries ago. Engineers! They see a mystery, they fill it with wire.' }
+      ] }
+  },
+  spots:{
+    case2030:  { era:5, clue:'c_case',    tool:null,      label:'Examine the display case', at:[0, 18.5], y:1.35 },
+    caseUV:    { era:5, clue:'c_uvtrail', tool:'uv',      label:'Shine the UV torch on the floor', at:[0, 18.5], y:1.35, needs:['c_case'] },
+    tileEcho:  { era:5, clue:'c_echo',    tool:'echo',    label:'Replay the floor tile with the Chrono-Echo', at:TILE, y:0.35, needs:['c_uvtrail'] },
+    dust2030:  { era:5, clue:'c_dust',    tool:'scanner', label:'Scan the green dust', polar:[SW, 66.6], y:0.25 },
+    stall2030: { era:5, clue:'c_keytag',  tool:null,      label:"Search Felix's counter", polar:[SW + 0.2, 64.4], y:1.1, needs:['c_dust'] },
+    stone1350: { era:0, clue:'c_stone',   tool:null,      label:'Press the seven-petal stone', polar:[SW, 60.8], y:0.3, needs:['c_vault'] },
+    hatch1920: { era:2, clue:'c_hatch',   tool:'scanner', label:'Scan the open hatch', polar:[SW, 66.6], y:0.25 }
+  },
+  deductions:[
+    { id:'d_code',  q:'How was the glass opened?', a:"With Leo's stolen code",          groups:[['c_code'], ['c_badge','c_robot_photo']] },
+    { id:'d_below', q:'How did the thief get in?',   a:'Up from below, through Conduit 7', groups:[['c_tremor','c_uvtrail','c_echo'], ['c_conduit','c_hatch','c_meera_told']] },
+    { id:'d_key',   q:'Who could open the tunnel?',  a:"The Quills kept Conduit 7's key",  groups:[['c_keytag'], ['c_watchman','c_photo']] },
+    { id:'d_vault', q:'Where is the seal now?',      a:'In the vault under the third step', groups:[['c_dust','c_motive'], ['c_stone','c_vault']] },
+    { id:'d_hour',  q:'Bonus: who planned it all?',  a:'The Hourglass, who walks through time', groups:[['c_hg3'], ['c_hg1','c_hg2']], bonus:true }
+  ],
+  suspects:['meera','arjun','farid','lotus7'],
+  confront:{
+    culprit:'farid', who:'Felix', ask:'Who took the Lotus Seal?', won:'Felix sinks onto the stall stool. It is over.', button:'🪷 Recover the seal', lost:'Felix walks away with a smile.',
+    rebuttals:{
+      meera:"I was home. My door camera, my neighbours and my grammar podcast will all say so. You're wasting the morning, detective.",
+      arjun:"I was flying four hundred drones in front of thirty people! Check the flight log! Check the crying!",
+      lotus7:'MY HANDS ARE FOAM. I REPEAT: FOAM.'
+    },
+    claims:[
+      { say:"I was home asleep at 02:09. You have no witness, detective. None.", accept:['c_echo'], hint:'Who did the chrono-echo show at 02:09?', hit:"...A fur cap. Augustus's cap. You saw that?" },
+      { say:'The case needs a staff code. I sell teapots. I am not a museum guard.', accept:['c_badge','c_robot_photo'], hint:"Whose badge, with the code printed on it, sat at Felix's stall?", hit:"Leo's jacket... it was hanging right there. I only looked at the badge for a moment." },
+      { say:'Search my stall, my house, anywhere you like. You will never find the seal.', accept:['c_stone','c_vault'], hint:"Where would a guardian family hide something? Think about the third step.", hit:'...Under the third step. Where it was always safest. Where it belongs to us.' }
+    ],
+    hearts:3
+  },
+  eraSub:{ 0:'Golden dawn over the new stair', 2:'Fog, brass and gaslight', 5:'Neon rain, hours after the theft' },
+  hl:['02:14','02:09','22:04','4471','Conduit 7','CONDUIT 7','LOTUS-7','Felix Quill','FELIX QUILL','Felix','Leo Tanaka','LEO TANAKA','Leo','Augustus Quill','Augustus','fur cap','floor tile','TILE','third step','seven petals','lotus stone',"pilgrims' vault",'key tag','badge','BADGE','vault','hatch'],
+  steps:[
+    { c:'c_case', text:'Examine the empty display case', era:5, spot:'case2030' },
+    { c:'c_uvtrail', text:'Use your 🔦 UV torch at the display case', era:5, spot:'caseUV', duty:'tools' },
+    { c:'c_code', text:'Ask LOTUS-7 who opened the case', era:5, npc:'lotus7' },
+    { c:'c_alibi', text:'Ask Leo where he was at 02:14', era:5, npc:'arjun', pre:['c_code'] },
+    { c:'c_robot_photo', text:'Ask LOTUS-7 what it recorded last night', era:5, npc:'lotus7', pre:['c_code'] },
+    { c:'c_badge', text:'Break Leo’s story: present the evidence that contradicts it', era:5, npc:'arjun', pre:['c_alibi','c_robot_photo'], duty:'lies' },
+    { c:'c_dust', text:'🔬 Scan the green dust at the southwest stair', era:5, spot:'dust2030', duty:'tools' },
+    { done:function(){ return GAME.talked.has('farid') || has('c_motive'); }, text:'Question Felix Quill at his stall', era:5, npc:'farid' },
+    { done:function(){ return GAME.gadgets.echo > 0 || has('c_echo'); }, text:'Unlock the ⏳ Chrono-Echo in your gadgets', era:-3, duty:'tools', pre:['c_uvtrail'] },
+    { c:'c_echo', text:'⏳ Replay the floor tile beside the case', era:5, spot:'tileEcho', duty:'tools', pre:['c_uvtrail'] },
+    { c:'c_vault', text:'Ask the mason of 1350 about the stair', era:0, npc:'ilango', duty:'e0' },
+    { c:'c_stone', text:'Press the seven-petal stone on the third step', era:0, spot:'stone1350', pre:['c_vault'], duty:'e0' },
+    { c:'c_conduit', text:'In 1920, find out who dug under the stair', era:2, npc:'devraj', duty:'e2' },
+    { done:function(){ return has('c_watchman') || has('c_photo'); }, text:'Find out who held the Conduit 7 key', era:2, npc:'devraj', pre:['c_conduit'], duty:'e2' },
+    { c:'c_keytag', text:'Search Felix’s counter', era:5, spot:'stall2030', pre:['c_dust'] }
+  ],
+  roles:{
+    historian:   { icon:'📜', name:'Historian',    home:0, duty:['e0'],    job:'Works 1350. Questions Bruno and the Quills, reads the old stones.' },
+    engineer:    { icon:'⚙️', name:'Engineer',     home:2, duty:['e2'],    job:'Works 1920. Questions the tram crew and maps the tunnel.' },
+    forensics:   { icon:'🔬', name:'Forensics',    home:5, duty:['tools'], job:'Works 2030. Uses the UV torch, scanner and Chrono-Echo.' },
+    interrogator:{ icon:'🎤', name:'Interrogator', home:5, duty:['lies'],  job:'Works 2030. The only one who can break a lying witness.' }
+  },
+  locks:[
+    { id:'k1', name:'The Star Cipher', seq:0, tab:2, inp:5, len:4, out:['1','2','3','4','5','6','7','8','9'], clue:'c_hg1',
+      seqT:'Four signs are carved around the pillar, in this order:', tabT:'A brass plate gives each sign a number:', inpT:'The holo-keypad wants four numbers.' },
+    { id:'k2', name:'The Live Current', seq:5, tab:0, inp:2, len:4, out:['🔴','🟠','🟡','🟢','🔵','🟣'], clue:'c_hg2',
+      seqT:'The hologram flashes four signs, in this order:', tabT:'Painted tiles give each sign a colour:', inpT:'Throw the coloured switches in the right order.' },
+    { id:'k3', name:'The Stone Heart', seq:2, tab:5, inp:0, len:5, out:['⬆️','↗️','➡️','↘️','⬇️','↙️','⬅️','↖️'], clue:'c_hg3',
+      seqT:'Five signs are punched into a tram ticket, in this order:', tabT:'The scanner gives each sign a direction:', inpT:'Turn the stone ring, one direction at a time.' }
+  ],
+  brief:{ icon:'🌀', head:'The Founders’ pillar', sub:'Three Time Locks', body:'The same pillar stands in every century. Each era shows one part of the puzzle. Open all three to learn who is really behind this.' },
+  endTitle:'The Lotus Seal is found',
+  epilogue:[
+    { icon:'🧑‍⚖️', text:'Felix Quill confessed by noon. He asked for a receipt.' },
+    { icon:'🤝', text:'He called the seal his birthright. But in 1350 the Quills swore to guard the vault for the city, never to own it.' },
+    { icon:'🪷', text:"Conduit 7, Leo's borrowed badge and the seven-petal stone did the rest. The seal was waiting under the third step." }
+  ],
+  teaseOpen:'One question stays open. Someone in a glass coat has been arranging this theft since 1350. Follow them to Case 2: Murder at the Marigold.',
+  teaseShut:'The Founders’ pillar is still humming. Three Time Locks hold the rest of the story.',
+  opening:[
+    { era:0, d:4.6, a:[-74,9,60], b:[-60,6.5,50], l:[0,12,0], fov:44, cue:220, cap:'1350. A seal of gold is hidden under a stair, and a family swears to guard it.' },
+    { era:2, d:4.4, a:[-47,3.2,60], b:[-51,2.6,54], l:[-46,1.6,46], fov:44, cue:246.9, cap:'1920. Tram engineers dig, and find what should have stayed buried.' },
+    { era:5, d:4.6, a:[16,8.6,40], b:[9,6.6,31], l:[0,6.6,17], fov:42, cue:293.7, cap:'2030. Rain on the Grand Dome. The seal has been here for seven hundred years.' },
+    { d:4.2, a:[1.9,6.2,21.6], b:[0.9,5.85,20.6], l:[0,5.6,18.5], fov:36, cue:277.2, cap:'Tonight, it isn’t. No alarm. No broken glass.' },
+    { d:4.8, a:[-21,5.4,31], b:[-22.6,5.9,29.4], l:[-25.5,6.4,25.5], fov:42, cue:185, cap:'And the Founders’ pillar, silent for centuries, has begun to hum.' }
+  ],
+  starts:{ 0:[SW + 0.05, 77], 2:[SW + 0.03, 76], 5:null }
+};
+/* ============================ Case 2 · Murder at the Marigold ============================ */
+/* One building, one night, three moments: before, during and after a four-minute blackout. */
+const CASE2 = {
+  n:2, title:'Murder at the Marigold', suffix:'', at:'at', travel:'hour', pillar:[0, -9.1], lockName:'The lobby clock', lockSay:'the lobby clock', lockIcon:'🕰️',
+  liars:['coco','priya','dash','walter'],
+  clues:{
+    m_chair:   { era:5, icon:'🪑', title:'The empty chair', sum:'Her tea is still warm. An hourglass is running beside it.', text:'Beatrix Thorne, chair of the residents’ association, died in her own chair during a four-minute blackout. No wound, no struggle. A half-drunk cup of tea, and an hourglass nobody admits to owning.', pts:{} },
+    m_cup:     { era:5, icon:'🔦', title:'Green fingerprints', sum:'UV shows fingerprints on her cup, in green ledger ink.', text:'Under UV, three neat fingerprints glow on Beatrix’s cup. The glow is security ink, the old green kind that bookkeepers used so nobody could alter a page.', pts:{ walter:2 } },
+    m_tea:     { era:5, icon:'🔬', title:'Moon Drops in the tea', sum:'Scanner: a whole bottle of Moon Drops in one cup.', text:'The tea is full of Moon Drops, the herbal sleep tonic Priya sells on the third floor. The label says two drops. This was the bottle.', pts:{ priya:2 } },
+    m_fund:    { era:0, icon:'🏚️', title:'The empty roof fund', sum:'Beatrix was about to say who emptied the roof fund.', text:'Beatrix, 19:45: eleven years of savings for the roof are gone. She knows who took them, and she plans to name them at eight o’clock.', pts:{ walter:1 } },
+    m_drops:   { era:0, icon:'🧴', title:'A missing bottle', sum:'One bottle of Moon Drops vanished before the meeting.', text:'Priya had six bottles on her tray at seven. By 19:45 there are five. She blames the planet Mercury.', pts:{ priya:-1 } },
+    m_exact:   { era:0, icon:'🪙', title:'Exact change', sum:'Someone bought Coco’s admin login in exact coins, and asked for a receipt.', text:'Coco sold a copy of the building’s admin login last week. The buyer paid in exact coins and asked for a receipt. She won’t say who.', pts:{ coco:1 } },
+    m_breaker: { era:2, icon:'⏲️', title:'A darkness with a timer', sum:'The blackout was scheduled for 20:02, from Coco’s admin login.', text:'The smart breaker didn’t trip. It was told to switch off at 20:02 and on again at 20:06. The command came from the login COCO_ADMIN.', pts:{ coco:2 } },
+    m_parrot:  { era:2, icon:'🦜', title:'What the parrot heard', sum:'"Ten. Eleven. Twelve. Forgive me, Bea."', text:'Mr. Biscuit repeats everything he hears, in the voice he heard it. In the dark he heard someone count to twelve, and apologise.', pts:{ walter:1 } },
+    m_echo:    { era:2, icon:'⏳', title:'Twelve steps in the dark', sum:'A figure walks twelve steady steps, touches the cup, and walks back.', text:'The chrono-echo replays 20:04: a stooped figure crosses the pitch-dark atrium in exactly twelve steps, without touching a single chair. It tips something into the cup and returns. A pair of feet sticks out from under the table.', pts:{ walter:2 } },
+    m_tablet:  { era:5, icon:'📱', title:'Sent from Walter’s tablet', sum:'Walter says he owns no devices, in a message sent from his tablet.', text:'Group chat, 18:21. Walter: "I do not own a computer, a telephone or a tablet." Under it, in small grey letters: Sent from Walter’s Tablet.', pts:{ walter:1 } },
+    m_draft:   { era:5, icon:'✉️', title:'Bea’s unsent draft', sum:'"W., I know about the roof fund. Tell them tonight, or I will."', text:'On Beatrix’s phone, a message she wrote and never sent: "W., I know about the roof fund. Stand up tonight and tell them yourself, or I will. I would rather it was you."', pts:{ walter:2 } },
+    m_receipt: { era:5, icon:'🧾', title:'A receipt, please', sum:'Coco’s buyer signs his messages "W.P."', text:'On Coco’s phone: "Twelve exactly, in coins, under the mat. Kindly send a receipt. W.P."', pts:{ walter:2, coco:-1 } },
+    m_stream:  { era:5, icon:'🎥', title:'The live detox', sum:'Priya was live online all through the blackout.', text:'Priya’s phone shows a live video from 19:55 to 20:20, called "Unplugged: my offline evening". 214 people watched.', pts:{} },
+    m_voice:   { era:5, icon:'🎙️', title:'A whispered voice note', sum:'20:04, Dash to his mother: "I’m under the table."', text:'Voice note, 20:04, whispered: "Mother, I’m under the table. No, the meeting table. Somebody just stepped over me."', pts:{} },
+    m_priya:   { era:5, icon:'🧘', title:'214 witnesses', sum:'Priya never left her mat. 214 people saw it.', text:'Priya admits she streamed her digital detox live. The video shows her on her mat for the whole blackout, breathing loudly.', pts:{ priya:-4 } },
+    m_dash:    { era:5, icon:'🎭', title:'The view from under the table', sum:'Someone stepped over Dash, counting under their breath.', text:'Dash wasn’t calming anyone. He was under the table on the phone to his mother when someone stepped over him, counting: ten, eleven, twelve.', pts:{ dash:-3, walter:1 } },
+    m_password:{ era:5, icon:'🔑', title:'Walter’s kettle', sum:'Coco sold her admin login to Walter, "for his kettle".', text:'Coco admits it: the login went to Walter Pym. He told her he wanted his kettle to join the internet.', pts:{ walter:2, coco:-3 } },
+    m_log:     { era:5, icon:'📗', title:'Four silent minutes', sum:'Walter’s noise log has nothing between 20:02 and 20:06.', text:'Twenty-eight years of footsteps, taps and doors in green ink. A blackout, a scream and a falling chair, and for once Walter heard nothing. The next line reads: "20:06. Lights on. Regrettable."', pts:{ walter:2 } },
+    m_hg1:     { era:0, icon:'📦', title:'A gift for Bea', sum:'The hourglass was delivered tonight. It was ordered in 1926.', text:'A delivery slip inside the clock: "One hourglass, to Miss B. Thorne, for her last meeting." The order is dated 1926, the year the Marigold opened.', pts:{} },
+    m_hg2:     { era:2, icon:'🪞', title:'One guest too many', sum:'In the dark, the clock’s glass shows someone in a glass coat.', text:'The residents’ list has nine names. In the blackout, the glass of the clock reflects ten people. The tenth wears a coat like water, and is looking at you.', pts:{} },
+    m_hg3:     { era:5, icon:'⌛', title:'H. Glass & Co.', sum:'The roof fund was paid to "H. Glass & Co., Conduit 7".', text:'Eleven years of payments from the roof fund, all to one account: H. Glass & Co., Conduit 7. Walter thought he was investing. He was being collected.', pts:{ walter:1 } }
+  },
+  npcs:{
+    beatrix: { era:0, name:'Beatrix Thorne', role:'Chair of the residents’ association', model:'Mage', hide:['Mage_Hat','Mage_Cape'], tint:{ hue:35, sat:0.8, light:0.85, skin:0.93 }, acc:['glasses','pearls'],
+      at:[-4.6, 1.7], face:[-2, 6], anim:'Idle', mood:'🧐',
+      greet:'You are not on the residents’ list. Stand somewhere tidy.',
+      topics:[
+        { q:'What will you announce tonight?', a:'The roof fund. Eleven years of everyone’s savings, and this morning it held the price of a sandwich. I know who. At eight o’clock, so will they.', gives:'m_fund' },
+        { q:'Does anyone here dislike you?', a:'I chair a residents’ association, dear. I am disliked professionally.' },
+        { q:'You should leave. Tonight.', a:'Whatever you came to tell me, your face has already said it. ...I can’t go. We’d lose the quorum. Do take a biscuit. Not that Biscuit.' }
+      ] },
+    priya0: { era:0, name:'Priya Lindqvist', role:'Wellness influencer, third floor', model:'Rogue', hide:['Rogue_Cape'], tint:{ hue:185, sat:0.75, light:1.25, skin:0.7 }, acc:['band'],
+      at:[-10.2, 4.6], face:[-4, 3], anim:'Idle', mood:'🧘',
+      greet:'Welcome to my calm space. Mind the ring light.',
+      topics:[
+        { q:'What’s on the tray?', a:'Moon Drops, my sleep tonic. Two drops, eight hours. There were six bottles at seven o’clock. Now I count five. I blame Mercury.', gives:'m_drops' },
+        { q:'How is the digital detox going?', a:'It’s wonderful. I’ve posted about it all day.' }
+      ] },
+    coco0: { era:0, name:'Coco Adeyemi', role:'Runs the building’s Wi-Fi. And the building.', model:'Rogue_Hooded', hide:['Rogue_Cape'], tint:{ hue:-78, sat:1.1, light:1.2, skin:0.5 }, acc:['headset'],
+      at:[10.0, 7.2], face:[4, 5], anim:'Idle', mood:'😎',
+      greet:'If it’s about the Wi-Fi, restart it. If it’s about me, also restart it.',
+      topics:[
+        { q:'Who can control this building?', a:'Lights, lift, doors, all on one admin login. Mine. I sold one copy last week. Exact coins, and they wanted a receipt. Who does that?', gives:'m_exact' },
+        { q:'What do you make of the neighbours?', a:'Dash claps when the lift arrives. Priya unplugged the router for “healing”. Walter once logged my sneeze. I love it here.' }
+      ] },
+    biscuit: { era:2, name:'Mr. Biscuit', role:'Beatrix’s parrot. The only honest resident.', model:'Biscuit', robot:true, bird:true,
+      at:[4.6, -4.6], face:[2, 2], anim:'Idle', mood:'🦜',
+      greet:'WHO’S A PRETTY BOY? ALLEGEDLY.',
+      topics:[
+        { q:'What did you hear in the dark?', a:'TEN. ELEVEN. TWELVE. FORGIVE ME, BEA. ...BISCUIT?', gives:'m_parrot' },
+        { q:'Who said that?', a:'ORDER! ORDER! THE CHAIR RECOGNISES THE BISCUIT.' }
+      ] },
+    dash2: { era:2, name:'Dash Romero', role:'Actor, in the dark', model:'Knight', hide:['Knight_Helmet'], tint:{ hue:-20, sat:1.1, light:0.9, skin:0.72 }, acc:['scarf'],
+      at:[-1.6, 2.2], face:[0, 6], anim:'Sit_Floor_Idle', mood:'🫣',
+      greet:'Darkness! At last, a room where everyone can hear me.',
+      topics:[
+        { q:'What can you see?', a:'Nothing! Nothing at all! It’s superb. Very modern.' },
+        { q:'Did you hear footsteps?', a:'One pair, steady as a metronome. Nobody walks like that in the dark unless they’ve rehearsed. Take it from me. I never rehearse.' }
+      ] },
+    dash: { era:5, name:'Dash Romero', role:'Actor. You may have seen his elbow.', model:'Knight', hide:['Knight_Helmet'], tint:{ hue:-20, sat:1.1, light:0.9, skin:0.72 }, acc:['scarf'],
+      at:[-8.4, -4.4], face:[-3, 0], anim:'Idle', suspect:true, mood:'🎭',
+      greet:'I’ve played four detectives. You’re doing it wrong, but go on.',
+      topics:[
+        { q:'How did you get on with Beatrix?', a:'She cancelled my one-man Hamlet. In the interval. I’d have killed for a second act. ...Don’t write that down.' },
+        { q:'Where were you at 20:03?', a:'Everywhere. I was the light in that darkness.' }
+      ],
+      testimony:{ claim:'When the lights died I stood on my chair and kept everyone calm.', lie:true,
+        press:'I gave them the St Crispin’s Day speech. Most of it. The start, twice.',
+        accept:['m_voice','m_echo'],
+        wrong:'A bold choice. The audience is not convinced.',
+        broke:'...Fine. I was under the table, on the phone to my mother. Somebody stepped right over me, counting under their breath. Ten, eleven, twelve. I thought it was a review.',
+        gives:'m_dash', mood:'😳' } },
+    priya: { era:5, name:'Priya Lindqvist', role:'Wellness influencer, third floor', model:'Rogue', hide:['Rogue_Cape'], tint:{ hue:185, sat:0.75, light:1.25, skin:0.7 }, acc:['band'],
+      at:[-10.2, 4.6], face:[-4, 3], anim:'Idle', suspect:true, mood:'😢',
+      greet:'I’m grieving, so please keep your energy low and to my left side.',
+      topics:[
+        { q:'Those were your Moon Drops.', a:'Stolen! I would never waste a whole bottle. Do you know what I charge?' },
+        { q:'How were things with Beatrix?', a:'She reported my gong. Eleven times. We were working through it.' }
+      ],
+      testimony:{ claim:'I was completely offline all evening. I saw nothing and I posted nothing.', lie:true,
+        press:'My phone was in a bowl of crystals. It needs rest too.',
+        accept:['m_stream'],
+        wrong:'I’m not receiving that. Energetically.',
+        broke:'Okay! I was live. Two hundred and fourteen people watched me breathe through the blackout. I never left my mat. Please don’t tell my sponsors.',
+        gives:'m_priya', mood:'😬' } },
+    coco: { era:5, name:'Coco Adeyemi', role:'Runs the building’s Wi-Fi. And the building.', model:'Rogue_Hooded', hide:['Rogue_Cape'], tint:{ hue:-78, sat:1.1, light:1.2, skin:0.5 }, acc:['headset'],
+      at:[10.0, 7.2], face:[4, 5], anim:'Idle', suspect:true, mood:'😤',
+      greet:'I didn’t do it, and I have logs. Do you have logs? Didn’t think so.',
+      topics:[
+        { q:'Did you cut the power?', a:'With what, a giant lever? It was a timer on my admin login. Which is not the same thing as me.' },
+        { q:'Were you close to Beatrix?', a:'She let me fix her tablet every Sunday. It was never broken. ...She just liked the company.' }
+      ],
+      testimony:{ claim:'Nobody else has that login. I run a tight ship.', lie:true,
+        press:'Two-factor, twenty-four characters, one emoji. Good luck.',
+        accept:['m_exact','m_receipt'],
+        wrong:'That’s not evidence, that’s a vibe.',
+        broke:'Ugh. I sold one copy. To Walter. He said he wanted his kettle to join the internet. I thought it was sweet!',
+        gives:'m_password', mood:'😰' } },
+    walter: { era:5, name:'Walter Pym', role:'Retired accountant. Hears everything.', model:'Barbarian', hide:['Barbarian_Cape','Barbarian_Hat','Mug'], tint:{ hue:-150, sat:0.4, light:0.8, skin:0.95 }, acc:['glasses','bow'],
+      at:[8.8, 0.4], face:[3, 1], anim:'Idle', suspect:true, mood:'🤓',
+      greet:'Good evening. It is ten past nine and eleven seconds. You breathe through your mouth, by the way.',
+      topics:[
+        { q:'What do you write in that book?', a:'Everything. Footsteps, taps, doors. Twenty-eight years of it, in proper green ledger ink. Somebody must.' },
+        { q:'How did you know Beatrix?', a:'She kept the peace. I kept the books. We had a system.' },
+        { q:'Is it far from here to the table?', a:'Twelve steps. ...I should imagine.' }
+      ],
+      testimony:{ claim:'I own no devices at all. Ink, paper and my own two ears.', lie:true,
+        press:'Machines forget, detective. Ink does not.',
+        accept:['m_tablet'],
+        wrong:'I’m afraid that doesn’t add up. And I would know.',
+        broke:'...The tablet was a gift. For crosswords. Here, take my log and see for yourself. I have nothing to hide.',
+        gives:'m_log', mood:'😟' } }
+  },
+  spots:{
+    chair:   { era:5, clue:'m_chair',   tool:null,      label:'Examine the head of the table', at:[-2.5, 0.0], y:1.45 },
+    cup:     { era:5, clue:'m_cup',     tool:'uv',      label:'Shine the UV torch on the cup', at:[-2.5, 0.0], y:1.45, needs:['m_chair'] },
+    tea:     { era:5, clue:'m_tea',     tool:'scanner', label:'Scan the tea', at:[-2.5, 0.0], y:1.45, needs:['m_chair'] },
+    breaker: { era:2, clue:'m_breaker', tool:'scanner', label:'Scan the smart breaker', at:[11.6, -9.9], y:1.6 },
+    dark:    { era:2, clue:'m_echo',    tool:'echo',    label:'Replay the blackout with the Chrono-Echo', at:[-2.5, 0.0], y:1.45, needs:['m_chair'] }
+  },
+  chat:{ needs:['m_chair'], who:{ B:['Beatrix','#c9a7ff'], D:['Dash','#ff9d7a'], P:['Priya','#8fe3b4'], W:['Walter','#b8d08a'], C:['Coco','#ffd45e'], X:['','#9aa4b8'] },
+    wrong:['Odd, but this is the Marigold. That’s normal here.','Rude, not criminal.','If that were a crime, everyone would be under arrest.','Nothing there. Keep scrolling.','You screenshot it anyway. Habit.'],
+    threads:[
+      { id:'g', icon:'🌼', name:'Marigold Residents (NO GOSSIP)', sub:'9 members, 8 typing', msgs:[
+        ['B','18:02','Residents’ meeting tonight, 20:00, in the atrium. Attendance is optional. Absence is noted.'],
+        ['D','18:04','I shall attend. I shall also perform.'], ['B','18:04','Dash, no.'],
+        ['P','18:10','I’m on a full digital detox, so I won’t be seeing any messages 🌿'], ['C','18:10','you replied in 6 seconds'], ['P','18:11','My assistant typed that.'], ['C','18:11','you don’t have an assistant'],
+        ['W','18:20','The lid of the courtyard bin closed at 18:17 with unusual force. Logged.'],
+        ['W','18:21','For the last time, I do not own a computer, a telephone or a tablet. Please stop asking.','Sent from Walter’s Tablet','m_tablet'],
+        ['D','19:58','Who has moved my spotlight?'], ['B','19:59','Everybody down, please. I have something to say about the roof.'],
+        ['C','20:02','ok who turned off the building'], ['D','20:06','I WAS VERY BRAVE'], ['W','20:07','🚫 This message was deleted'], ['C','20:08','walter we can all see you deleted something'] ] },
+      { id:'b', icon:'👓', name:'Beatrix’s phone', sub:'Passcode: 1234', duty:'e0', msgs:[
+        ['X','16:30','Parcel for you at the front desk. One hourglass. No sender.'], ['B','16:31','How theatrical. Is it Dash?'],
+        ['P','17:15','Two Moon Drops only, Bea! Listen to your body.'], ['B','17:16','My body says you are an unlicensed gong.'],
+        ['B','19:12','W., I know about the roof fund. Stand up tonight and tell them yourself, or I will. I would rather it was you.','Draft. Not sent.','m_draft'],
+        ['C','19:30','ur tablet is fixed again 💛'], ['B','19:31','It wasn’t broken. Come on Sunday anyway.'] ] },
+      { id:'c', icon:'🎧', name:'Coco’s phone', sub:'Unread: 412', duty:'e2', msgs:[
+        ['D','Mon','Can the lights dim when I enter a room?'], ['C','Mon','no'], ['D','Mon','Could they brighten?'],
+        ['P','Tue','Need faster upload for my detox videos'], ['C','Tue','listen to yourself'],
+        ['W','Wed','Twelve exactly, in coins, under the mat. Kindly send a receipt. W.P.','','m_receipt'], ['C','Wed','nobody has ever asked me for a receipt 😭'],
+        ['B','Thu','You left your scarf here. I have washed it.'] ] },
+      { id:'p', icon:'🌿', name:'Priya’s phone', sub:'In a bowl of crystals', duty:'tools', msgs:[
+        ['X','19:40','Sponsor: remember to say “unplugged” three times'],
+        ['P','19:55','🔴 LIVE: Unplugged: my offline evening','Ended 20:20 · 214 watching','m_stream'],
+        ['X','20:03','moonmum88: did the lights just go?? so authentic'], ['X','20:05','breathe_with_bjorn: who is counting in the background'], ['P','20:21','Thank you for switching off with me 💚'] ] },
+      { id:'d', icon:'🎭', name:'Dash’s phone', sub:'Wallpaper: Dash', duty:'lies', msgs:[
+        ['X','Mon','Agent: They went with another corpse. Sorry, Dash. You kept moving.'], ['D','Mon','I was breathing with intention.'],
+        ['D','19:20','Mother, tonight they will finally hear my Hamlet.'], ['X','19:21','Mother: Wear a vest.'],
+        ['D','20:04','🎙️ Voice note, whispered: “Mother, I’m under the table. No, the meeting table. Somebody just stepped over me.”','0:09','m_voice'], ['X','20:09','Mother: Is it a nice table?'] ] }
+    ] },
+  deductions:[
+    { id:'n_dark',   q:'How did the lights go out?', a:'A timer, set with the login Coco sold',      groups:[['m_breaker'], ['m_password','m_receipt','m_exact']] },
+    { id:'n_tea',    q:'What was in the tea?',       a:'Moon Drops, stolen from Priya’s tray',        groups:[['m_tea'], ['m_drops','m_priya']] },
+    { id:'n_steps',  q:'Who crossed the dark?',      a:'Someone who counts every step',               groups:[['m_echo'], ['m_parrot','m_dash']] },
+    { id:'n_why',    q:'Why tonight?',               a:'Beatrix was about to name the thief',         groups:[['m_fund'], ['m_draft']] },
+    { id:'n_hour',   q:'Bonus: where did the money go?', a:'To the Hourglass, who sent the gift',     groups:[['m_hg3'], ['m_hg1','m_hg2']], bonus:true }
+  ],
+  suspects:['dash','priya','coco','walter'],
+  confront:{
+    culprit:'walter', who:'Walter', ask:'Who killed Beatrix Thorne?', won:'Walter caps his pen. "Twenty-one twenty-six," he says quietly. "Arrested. Logged."', button:'🌼 Close the case', lost:'Walter makes a small green note of your mistake.',
+    rebuttals:{
+      dash:'Me? A murderer? I’d be marvellous. But no. I was under a table with my mother.',
+      priya:'I have two hundred and fourteen witnesses and a sponsor. I never left the mat.',
+      coco:'If I wanted chaos I’d change the Wi-Fi password. Also, she was my Sunday.'
+    },
+    claims:[
+      { say:'I sat perfectly still for all four minutes. I always do.', accept:['m_echo','m_log','m_dash','m_parrot'], hint:'Somebody crossed the room in the dark. Who counts everything?', hit:'...Twelve steps. I practised for a week. I thought nobody was listening.' },
+      { say:'The drops belong to Miss Lindqvist. I never touched that cup.', accept:['m_cup'], hint:'Whose ink glows green under UV?', hit:'The ink. Twenty-eight years I told people it can never be erased.' },
+      { say:'I was fond of Beatrix. What reason could I possibly have?', accept:['m_draft','m_fund'], hint:'What was Beatrix about to announce?', hit:'She gave me the chance to stand up and say it. I have thought about that a great deal in the last hour.' }
+    ],
+    hearts:3
+  },
+  eraSub:{ 0:'Fifteen minutes before. She is still alive.', 2:'Four minutes of darkness', 5:'The lights are back. One chair is empty.' },
+  hl:['20:02','20:03','20:04','20:06','19:45','Moon Drops','Beatrix','Walter Pym','Walter','Coco','Priya','Dash','twelve steps','Twelve steps','twelve','TWELVE','roof fund','exact coins','receipt','green ledger ink','admin login','COCO_ADMIN','under the table','hourglass'],
+  steps:[
+    { c:'m_chair', text:'Examine the empty chair at the long table', era:5, spot:'chair' },
+    { c:'m_cup', text:'Use your 🔦 UV torch on the teacup', era:5, spot:'cup', duty:'tools' },
+    { c:'m_tea', text:'🔬 Scan the tea', era:5, spot:'tea', duty:'tools' },
+    { c:'m_tablet', text:'📱 Open the residents’ phones. Tap the message that doesn’t add up', era:-5 },
+    { c:'m_fund', text:'Go back to 19:45 and talk to Beatrix', era:0, npc:'beatrix', duty:'e0' },
+    { c:'m_drops', text:'At 19:45, ask Priya about her tray', era:0, npc:'priya0', duty:'e0' },
+    { c:'m_exact', text:'At 19:45, ask Coco who controls the building', era:0, npc:'coco0', duty:'e0' },
+    { c:'m_breaker', text:'🔬 In the blackout, scan the smart breaker', era:2, spot:'breaker', duty:'e2' },
+    { c:'m_parrot', text:'In the blackout, listen to the parrot', era:2, npc:'biscuit', duty:'e2' },
+    { done:function(){ return GAME.gadgets.echo > 0 || has('m_echo'); }, text:'Unlock the ⏳ Chrono-Echo in your gadgets', era:-3, duty:'e2' },
+    { c:'m_echo', text:'⏳ In the blackout, replay what happened at the table', era:2, spot:'dark', duty:'e2', pre:['m_chair'] },
+    { done:function(){ return has('m_draft'); }, text:'📱 Read Beatrix’s phone for something she never sent', era:-5, duty:'e0' },
+    { done:function(){ return has('m_receipt'); }, text:'📱 Find the odd customer on Coco’s phone', era:-5, duty:'e2' },
+    { done:function(){ return has('m_stream'); }, text:'📱 Check how offline Priya really was', era:-5, duty:'tools' },
+    { done:function(){ return has('m_voice'); }, text:'📱 Check Dash’s phone', era:-5, duty:'lies' },
+    { c:'m_priya', text:'Break Priya’s story', era:5, npc:'priya', pre:['m_stream'], duty:'lies' },
+    { c:'m_dash', text:'Break Dash’s story', era:5, npc:'dash', pre:['m_voice'], duty:'lies' },
+    { c:'m_password', text:'Break Coco’s story', era:5, npc:'coco', pre:['m_receipt'], duty:'lies' },
+    { c:'m_log', text:'Break Walter’s story', era:5, npc:'walter', pre:['m_tablet'], duty:'lies' }
+  ],
+  roles:{
+    historian:   { icon:'🫖', name:'Early Bird',   home:0, duty:['e0'],    job:'Works 19:45. Talks to the victim while she is alive. Holds Beatrix’s phone.' },
+    engineer:    { icon:'🕯️', name:'Night Owl',    home:2, duty:['e2'],    job:'Works the 20:03 blackout: the breaker, the parrot, the echo. Holds Coco’s phone.' },
+    forensics:   { icon:'🔬', name:'Forensics',    home:5, duty:['tools'], job:'Works 21:10. Uses the UV torch and scanner. Holds Priya’s phone.' },
+    interrogator:{ icon:'🎤', name:'Interrogator', home:5, duty:['lies'],  job:'Works 21:10. Breaks the lying neighbours. Holds Dash’s phone.' }
+  },
+  locks:[
+    { id:'k1', name:'The First Chime', seq:0, tab:2, inp:5, len:4, out:['1','2','3','4','5','6','7','8','9'], clue:'m_hg1',
+      seqT:'Four signs light up as the clock chimes, in this order:', tabT:'In the dark, glowing paint gives each sign a number:', inpT:'The clock’s door has a four-number lock.' },
+    { id:'k2', name:'The Stopped Hands', seq:5, tab:0, inp:2, len:4, out:['🔴','🟠','🟡','🟢','🔵','🟣'], clue:'m_hg2',
+      seqT:'Four signs are scratched behind the pendulum, in this order:', tabT:'The stained glass gives each sign a colour:', inpT:'Press the coloured jewels in the dark.' },
+    { id:'k3', name:'The Pendulum', seq:2, tab:5, inp:0, len:5, out:['⬆️','↗️','➡️','↘️','⬇️','↙️','⬅️','↖️'], clue:'m_hg3',
+      seqT:'Your torch finds five signs on the pendulum, in this order:', tabT:'The repair manual gives each sign a direction:', inpT:'Turn the winding key, one direction at a time.' }
+  ],
+  brief:{ icon:'📱', head:'Read their phones', sub:'The residents’ chat', body:'Everybody in the Marigold types more than they should. Open 📱 Phones and tap the message that doesn’t add up. The lobby clock hides three Time Locks, too.' },
+  endTitle:'The Marigold can sleep',
+  epilogue:[
+    { icon:'🖋️', text:'Walter Pym signed his confession in green ink. He corrected two commas.' },
+    { icon:'🎭', text:'Dash held a benefit show to mend the roof. Most people came back after the interval.' },
+    { icon:'🦜', text:'Mr. Biscuit was elected chair, unanimously. He voted twice. Coco still visits on Sundays.' }
+  ],
+  teaseOpen:'The hourglass has been turned over again. The slip beside it is dated 1926, and this one is addressed to you.',
+  teaseShut:'The lobby clock is still humming. Its three Time Locks know who sent the hourglass.',
+  opening:[
+    { era:0, d:4.8, a:[12.5,8.2,9.6], b:[6.5,5.6,9.2], l:[-2,1.2,-1], fov:50, cue:246.9, cap:'The Marigold, 19:45. Thirty-one flats, one lift, and a group chat nobody can leave.' },
+    { era:0, d:4.4, a:[-6.4,1.9,5.2], b:[-5.7,1.75,4.2], l:[-4.6,1.35,1.7], fov:38, cue:293.7, cap:'Beatrix Thorne, chair of the residents’ association, has an announcement to make.' },
+    { era:2, d:3.8, a:[4.4,3.4,7.4], b:[2.6,2.6,5.4], l:[-2.4,0.9,0], fov:44, cue:185, cap:'20:02. The lights go out for four minutes.' },
+    { era:5, d:4.8, a:[-0.2,2.3,2.9], b:[-1.0,1.85,2.0], l:[-2.7,1.0,0], fov:38, cue:277.2, cap:'When they come back, her chair is empty. The tea is warm, and somebody has turned over an hourglass.' },
+    { era:5, d:4.6, a:[0.8,1.7,-3.2], b:[0.3,2.3,-4.8], l:[0,3.1,-10], fov:44, cue:220, cap:'And the lobby clock has begun to hum. You have heard that hum before.' }
+  ],
+  starts:{ 0:[3.4, 4.9, 0.42], 2:[4.6, 4.7, 0.5], 5:[3.4, 4.9, 0.5] },
+  echo:{ model:'Barbarian', hide:['Barbarian_Hat','Barbarian_Cape'], caption:'⏳ CHRONO-ECHO · 20:04 · IN THE DARK', from:[8.8,2.1], to:[-1.6,2.1], turn:-PI, stand:[2.6,6.6], look:[-0.4,1.0,0.4] }
+};
+/* ---------- which case is open ---------- */
+const CASE_ID = (function(){
+  // a fresh link decides the case; after that, this tab remembers its own choice
+  const q = /[?&]case=([12])/.exec(location.search); let v = null;
+  try { if (q && sessionStorage.getItem('cd.url') !== location.search) v = q[1]; else v = sessionStorage.getItem('cd.case') || localStorage.getItem('chronoDetective.case'); sessionStorage.setItem('cd.url', location.search); if (v) sessionStorage.setItem('cd.case', v); } catch(_){ if (q) v = q[1]; }
+  return v === '2' ? 2 : 1;
+})();
+const K = CASE_ID === 2 ? CASE2 : CASE1, INDOOR = CASE_ID === 2 ? { hx:14.4, hz:10.4 } : null;
+const CLUES = K.clues, NPCS = K.npcs, SPOTS = K.spots, DEDUCTIONS = K.deductions, SUSPECTS = K.suspects, CONFRONT = K.confront, ERA_SUB = K.eraSub, HL_TERMS = K.hl, CASE = { title:K.title };
+const REQUIRED = DEDUCTIONS.filter(function(d){ return !d.bonus; });
+function switchCase(n, go){ try { sessionStorage.setItem('cd.case', String(n)); localStorage.setItem('chronoDetective.case', String(n)); if (go) sessionStorage.setItem('cd.go', go); } catch(_){} location.reload(); }
 const $ = function(id){ return document.getElementById(id); };
 let fatalShown = false;
 function showFatal(e){
@@ -3169,7 +3627,7 @@ const Q = (function(){
   const tier = (isTouch || small) ? 1 : 2;
   return { tier:tier, lights: tier === 2 ? 6 : 4 };
 })();
-const state = { era:5, style:2, time:'neon', cinematic:true, tps:true, view:'intro', lapse:false, colorBurst:true,
+const state = { era:5, style:2, time:(INDOOR ? 'after' : 'neon'), cinematic:true, tps:true, view:'intro', lapse:false, colorBurst:true,
   visited:[0,1,2,3,4,5].map(function(){ return new Set(); }) };
 
 /* ============================ procedural textures ============================ */
@@ -3817,7 +4275,7 @@ function buildMaterials(){
 /* Loaded from the page's own assets/ folder. Everything is optional: if a file is missing
    (for example when the HTML is opened on its own) the procedural world still runs. */
 const ASSET = { models:{}, hdr:{}, tex:{}, ok:false };
-const HDR_FOR_TIME = { noon:'quarry_01_1k.hdr', sunset:'venice_sunset_1k.hdr', night:'moonless_golf_1k.hdr', dawn:'venice_sunset_1k.hdr', gaslight:'moonless_golf_1k.hdr', neon:'moonless_golf_1k.hdr' };
+const HDR_FOR_TIME = { noon:'quarry_01_1k.hdr', sunset:'venice_sunset_1k.hdr', night:'moonless_golf_1k.hdr', dawn:'venice_sunset_1k.hdr', gaslight:'moonless_golf_1k.hdr', neon:'moonless_golf_1k.hdr', eve:'venice_sunset_1k.hdr', black:'moonless_golf_1k.hdr', after:'venice_sunset_1k.hdr' };
 function assetURL(f){ return 'assets/' + f; }
 function loadImageTex(file, opts){
   opts = opts || {};
@@ -3892,7 +4350,7 @@ function loadAssets(){
   ['Flamingo','Parrot','Stork','Horse','RobotExpressive','Knight','Barbarian','Mage','Rogue','Rogue_Hooded'].forEach(function(n){
     jobs.push(settle(loadGLB(n + '.glb')).then(function(g){ if (g) ASSET.models[n] = g; }));
   });
-  jobs.push(settle(loadHDR(state.time))); jobs.push(settle(loadHDR('dawn')));
+  jobs.push(settle(loadHDR(state.time))); jobs.push(settle(loadHDR(INDOOR ? 'black' : 'dawn')));
   return Promise.all(jobs).then(function(){ upgradeMaterials(); ASSET.ok = true; });
 }
 function upgradeMaterials(){
@@ -4020,6 +4478,7 @@ function latheGeo(pts, seg){
 const cityRoot = new THREE.Group();
 const colliders = [];
 function groundHeight(x, z){
+  if (INDOOR) return 0;
   if (!isFinite(x) || !isFinite(z)) return 0;
   const r = Math.hypot(x, z);
   if (r <= TERRACE_R - 0.5) return TERRACE_Y;
@@ -4036,6 +4495,7 @@ function groundHeight(x, z){
   return h;
 }
 function inStairCorridor(x, z){
+  if (INDOOR) return false;
   const r = Math.hypot(x, z);
   if (r < TERRACE_R - 1 || r > TERRACE_R + STAIR_RUN + 1) return false;
   const a = Math.atan2(z, x);
@@ -4613,6 +5073,7 @@ function ensureEra(i){
   if (eraObjs[i]) return;
   const group = new THREE.Group(); scene.add(group);
   const rt = { group:group, updaters:[], lights:[] };
+  if (INDOOR){ eraObjs[i] = rt; group.visible = (i === state.era); return; }
   const BUILDERS = [buildEra1350, buildEra1650, buildEra1920, buildEra1985, buildEra2005, buildEra2030];
   safe('era ' + ERAS[i].year, function(){ BUILDERS[i](group, rt); });
   safe('gardens ' + ERAS[i].year, function(){ addLawns(i, group); });
@@ -5214,6 +5675,9 @@ const TODS = {
   dawn:   { el:13, az:300, sun:'#ffb765', sunI:3.3, hemiI:0.55, ambI:0.2, night:0.05, cloud:0.6, top:'#5f86c8', hor:'#ffd394', fog:'#f0c48c', fogN:60, fogF:520 },
   gaslight:{ el:22, az:235, sun:'#8ea4d6', sunI:1.5, hemiI:0.3, ambI:0.16, night:0.86, cloud:0.75, top:'#161c30', hor:'#5b5358', fog:'#4c4547', fogN:14, fogF:230 },
   neon:   { el:44, az:150, sun:'#8fa6ff', sunI:1.5, hemiI:0.25, ambI:0.12, night:1, cloud:0.95, top:'#080c22', hor:'#432a63', fog:'#1d1a3c', fogN:24, fogF:330 },
+  eve:    { el:58, az:215, sun:'#ffc38a', sunI:1.5, hemiI:0.75, ambI:0.4, night:0.45, cloud:0.5, top:'#2c3f7a', hor:'#ff9f6a', fog:'#d9a878', fogN:60, fogF:420 },
+  black:  { el:66, az:200, sun:'#8fb0ff', sunI:4.2, hemiI:0.4, ambI:0.3, night:0.97, cloud:0.5, top:'#070c20', hor:'#1b2850', fog:'#0b1228', fogN:30, fogF:220 },
+  after:  { el:62, az:150, sun:'#9fb4ff', sunI:2.4, hemiI:0.6, ambI:0.4, night:0.85, cloud:0.9, top:'#0b1028', hor:'#33304f', fog:'#1c1e34', fogN:50, fogF:360 },
   night:  { el:38, az:120, sun:'#9fb6ff', sunI:0.55, hemiI:0.2, ambI:0.12, night:1,    cloud:0.24, top:'#070d1f', hor:'#1c2c4c', fog:'#0c1526', fogN:110, fogF:560 }
 };
 const ERA_MOOD = [
@@ -5224,6 +5688,7 @@ const ERA_MOOD = [
   { tintTop:'#5a8ab5', tintHor:'#dfe8ee', amt:0.18, fogK:0.95, lightK:1.05 },
   { tintTop:'#3f6eae', tintHor:'#c86ad8', amt:0.06,  fogK:1.1,  lightK:1.1 }
 ];
+if (INDOOR){ ERAS[0] = { year:'19:45', label:'Before' }; ERAS[2] = { year:'20:03', label:'The blackout' }; ERAS[5] = { year:'21:10', label:'After' }; }
 let envDirty = true, lastEnv = -1, envCur = null, envFrom = null, envTo = null, envBlendT = 1, envNight = 0;
 function targetEnv(){
   const tod = TODS[state.time], mood = ERA_MOOD[state.era];
@@ -5579,6 +6044,7 @@ window.addEventListener('keydown', function(e){
   }
   if (e.code === 'KeyE' && GAME.near) interact(GAME.near);
   if (e.code === 'KeyJ') toggleBoard();
+  if (e.code === 'KeyP') openChat();
   const n = parseInt(e.key, 10);
   if (n >= 1 && n <= 3) setEra(CASE_ERAS[n-1]);
 });
@@ -5683,6 +6149,7 @@ function updateControls(dt){
   if (state.view !== 'walk') updateHero(dt, 0, 0, 0);
   if (state.view === 'intro'){
     orbit.az += dt*0.028; const ir = 63;
+    if (INDOOR){ camera.position.set(Math.cos(orbit.az)*10.5, 5.6 + Math.sin(G.uTime.value*0.12)*0.6, Math.sin(orbit.az)*7.4); camera.lookAt(0, camera.aspect < 1 ? 3.4 : 3.0, 0); return; }
     camera.position.set(Math.cos(orbit.az)*ir, 8.5 + Math.sin(G.uTime.value*0.12)*2, Math.sin(orbit.az)*ir);
     camera.lookAt(0, camera.aspect < 1 ? 14 : 15, 0);
     return;
@@ -5729,6 +6196,7 @@ function updateControls(dt){
           if (dd < c.r && dd > 0.0001){ px = c.x + ddx/dd*c.r; pz = c.z + ddz/dd*c.r; }
         }
       }
+      if (INDOOR){ px = Math.max(-INDOOR.hx+0.5, Math.min(INDOOR.hx-0.5, px)); pz = Math.max(-INDOOR.hz+0.9, Math.min(INDOOR.hz-0.5, pz)); }
       if (Math.abs(groundHeight(px, pz) - hOld) <= 1.2 || inStairCorridor(px, pz)){ player.x = px; player.z = pz; }
     }
   }
@@ -5767,9 +6235,9 @@ function doEraSwap(i){
     setTimeout(function(){ setStyle(2, true); }, 250);
     setTimeout(function(){ toast('🌈 <b>Era colour unlocked!</b> Switch Ink / Sepia / Colour anytime.'); }, 1700);
   }
-  if (!Film.on && state.view !== 'intro') toast('⏳ <b>' + ERAS[i].year + ' AD</b> · ' + ERAS[i].label);
+  if (!Film.on && state.view !== 'intro') toast('⏳ <b>' + ERAS[i].year + K.suffix + '</b> · ' + ERAS[i].label);
   updateCaseHUD(); saveGame();
-  $('eraChip').textContent = ERAS[i].year + ' AD · ' + ERAS[i].label;
+  $('eraChip').textContent = ERAS[i].year + K.suffix + ' · ' + ERAS[i].label;
 }
 const STYLE_NAMES = ['Ink','Sepia','Colour'], STYLE_ICON = ['🖋','☕','🎨'];
 function setStyle(s, silent){
@@ -5811,7 +6279,7 @@ function takeSnapshot(){
     x.font = '600 ' + fs + 'px Cinzel, Georgia, serif';
     x.fillStyle = 'rgba(255,244,214,.94)';
     x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 10;
-    x.fillText('CHRONO DETECTIVE · ' + ERAS[state.era].year + ' AD', fs*1.4, c.height - fs*1.6);
+    x.fillText('CHRONO DETECTIVE · ' + ERAS[state.era].year + K.suffix, fs*1.4, c.height - fs*1.6);
     x.font = '500 ' + Math.round(fs*0.55) + 'px system-ui, sans-serif';
     x.fillText(ERAS[state.era].label + ' · ' + STYLE_NAMES[state.style] + ' · ' + state.time, fs*1.4, c.height - fs*0.8);
     c.toBlob(function(b){
@@ -5846,8 +6314,8 @@ function wireUI(){
     const open = CASE_ERAS.indexOf(k) >= 0;
     b.className = 'eraBtn' + (k===state.era ? ' active' : '') + (open ? '' : ' locked');
     b.dataset.era = k;
-    b.innerHTML = '<span class="yr">' + e.year + '</span><span class="lb">' + (open ? { 0:'Citadel', 2:'Gaslight', 5:'Neon' }[k] : '') + '</span><span class="eraWho" data-era="' + k + '"></span>';
-    b.title = open ? e.year + ' AD · ' + e.label : 'Opens in a later case';
+    b.innerHTML = '<span class="yr">' + e.year + '</span><span class="lb">' + (open ? (INDOOR ? { 0:'Before', 2:'Blackout', 5:'After' } : { 0:'Citadel', 2:'Gaslight', 5:'Neon' })[k] : '') + '</span><span class="eraWho" data-era="' + k + '"></span>';
+    b.title = open ? e.year + K.suffix + ' · ' + e.label : 'Opens in a later case';
     b.addEventListener('click', function(){ if (open) setEra(k); else toast('🔒 ' + e.year + ' opens in a later case'); });
     dial.appendChild(b);
   });
@@ -5855,7 +6323,7 @@ function wireUI(){
   $('btnTime').addEventListener('click', cycleTime);
   $('btnCam').addEventListener('click', toggleCam);
   $('btnView').addEventListener('click', function(){ toggleView(); });
-  wireGameUI();
+  wireGameUI(); $('eraChip').textContent = ERAS[state.era].year + K.suffix + ' · ' + ERAS[state.era].label;
   $('btnLapse').addEventListener('click', function(){
     state.lapse = !state.lapse; lapseT = 0;
     $('btnLapse').classList.toggle('on', state.lapse);
@@ -6042,164 +6510,7 @@ function animate(){
   }
 }
 
-/* ============================ CHRONO DETECTIVE · Case 1: The Lotus Seal (v3) ============================ */
-/* Eras are the engine's indices: 0 = 1350, 2 = 1920, 5 = 2030. Everyone hides something; one person hides the seal. */
-const CASE_ERAS = [0, 2, 5];
-const SW = 3*PI/4;                                  // the southwest stairway: the heart of the case
-const TILE = [-2.7, 18.5];                          // the floor tile beside the display case
-const CASE = { title:'The Lotus Seal' };
-/* Clues. icon, one-line summary, full note, and which suspects it moves (+ suspicion, - cleared). */
-const CLUES = {
-  c_case:      { era:5, icon:'🔒', title:'An unbroken case', sum:'Opened with a staff code, not forced.', text:'The glass is intact and the lock shows a clean code opening. Whoever did this knew the code.', pts:{} },
-  c_uvtrail:   { era:5, icon:'🔦', title:'Glowing footprints', sum:'UV shows green dust prints from the floor tile to the case.', text:'Under UV the floor lights up: dusty footprints run from the stone tile beside the case, to the case, and back. Nobody came through a door.', pts:{} },
-  c_echo:      { era:5, icon:'⏳', title:'Echo of 02:09', sum:'A figure in a fur cap rose through the floor tile and took the seal.', text:'The chrono-echo replays 02:09: the tile lifts, a broad figure in a fur cap climbs out, taps a card on the lock, takes the seal and sinks back down.', pts:{ farid:2 } },
-  c_code:      { era:5, icon:'🤖', title:'Code 4471 at 02:14', sum:"Arjun's staff code opened the case.", text:"LOTUS-7's log: the case was opened at 02:14 with maintenance code 4471. The code belongs to Arjun Pillai, the drone engineer.", pts:{ arjun:2 } },
-  c_tremor:    { era:5, icon:'📈', title:'A tremor below', sum:'At 02:09 something moved under the floor tile.', text:"All doors stayed shut all night. At 02:09 the floor sensors felt a tremor under the tile beside the case. LOTUS-7 logged it as a 'tram ghost'.", pts:{} },
-  c_robot_photo:{ era:5, icon:'📸', title:'Photo log, 22:04', sum:"Arjun's jacket, badge clipped on, hung at Farid's stall.", text:"LOTUS-7's photo log at 22:04: Arjun carrying crates for Farid. His jacket, with the staff badge clipped on, hangs on the stall's hook.", pts:{ farid:1 } },
-  c_alibi:     { era:5, icon:'🛸', title:"Arjun's alibi", sum:'At 02:14 Arjun was flying 400 drones in front of a crowd.', text:'The flight log and a festival crew of thirty place Arjun at the drone desk from 01:30 to 03:00.', pts:{ arjun:-3 } },
-  c_badge:     { era:5, icon:'🪪', title:'The borrowed badge', sum:"Arjun's badge sat at Farid's stall for twenty minutes.", text:"Arjun admits he left his jacket and badge at Farid's stall for twenty minutes while moving crates. When he got it back, he didn't check it.", pts:{ farid:2 } },
-  c_farid:     { era:5, icon:'💢', title:"Farid's grudge", sum:'Farid says the seal belonged to his family.', text:"Dr. Rao: Farid has argued for years that the seal belonged to his ancestor before the city 'borrowed' it.", pts:{ farid:1 } },
-  c_meera_told:{ era:5, icon:'🤫', title:"Meera's slip", sum:'Meera told Farid about the sealed 1920 hatch.', text:"Meera admits that three weeks ago Farid asked about 'family history', and she showed him the old 1920 hatch in the dome basement. It sits right under the floor tile.", pts:{ farid:1, meera:-1 } },
-  c_motive:    { era:5, icon:'🔥', title:'A birthright', sum:"Farid: 'The seal was ours before it was theirs.'", text:"Cornered, Farid snaps: his grandfather Yusuf always said the seal belonged to the Khans, and the city stole it.", pts:{ farid:2 } },
-  c_dust:      { era:5, icon:'🔬', title:'Tram-brass dust', sum:'Scanner: the green dust is 1920s tram-cable brass.', text:'Verdigris from 1920s tram-cable brass. The trail runs out of the southwest stairway and stops dead against its lowest steps.', pts:{} },
-  c_keytag:    { era:5, icon:'🔑', title:'A key tag under the rug', sum:"Farid's stall hides a 1920 'Conduit 7' key tag.", text:"Under a rug on Farid's counter: a brass tag stamped 'CITY TRAMWAYS · CONDUIT 7 · 1920'. Fresh fingerprints.", pts:{ farid:2 } },
-  c_vault:     { era:0, icon:'🏛️', title:'The vault is real', sum:'A pilgrims\' vault lies under the southwest stair.', text:"Master Mason Ilango is building a pilgrims' vault under the southwest stair. Press the seven-petal lotus stone on the third step to open it.", pts:{} },
-  c_oath:      { era:0, icon:'🤝', title:"The Khans' oath", sum:'The Khans swore the vault belongs to the city.', text:"Rahim Khan, 1350: 'We guard the stair. Whatever lies beneath belongs to the city, never to us.'", pts:{} },
-  c_stone:     { era:0, icon:'🪷', title:'The seven-petal stone', sum:"The third step's lotus stone opens the vault.", text:'A freshly carved seven-petal lotus. Pressed, it sinks with a click, and cold air breathes out from below.', pts:{} },
-  c_conduit:   { era:2, icon:'🚇', title:'Conduit 7', sum:'A 1920 tunnel runs from the vault to the dome.', text:"Engineer Menon: the tramways found an old vault under the southwest stair and ran Conduit 7 from it to the Grand Dome's basement.", pts:{} },
-  c_watchman:  { era:2, icon:'🗝️', title:'Two key tags', sum:'Night watchman Yusuf Khan held the second key.', text:'Only two Conduit 7 key tags exist: one at the tram office, one with night watchman Yusuf Khan.', pts:{ farid:1 } },
-  c_photo:     { era:2, icon:'📷', title:'The photograph', sum:'1920: Yusuf Khan at the hatch, key tag on his belt.', text:"Ada's photograph: watchman Yusuf Khan standing proudly at the open hatch, the brass key tag on his belt.", pts:{ farid:1 } },
-  c_hatch:     { era:2, icon:'🕳️', title:'The open hatch', sum:'1920: Conduit 7 → Grand Dome.', text:"An open hatch at the foot of the southwest stair, lined with new brass cables. A sign reads 'CONDUIT 7 → GRAND DOME'.", pts:{} },
-  c_hg1:       { era:0, icon:'📜', title:'The mason\'s patron', sum:'1350: a stranger in a strange coat paid for the vault, in advance.', text:"The pillar opens on a mason's note: 'A traveller paid for the vault before anyone had asked for one. His coat shone like water. He said: they will need it in seven hundred years.'", pts:{} },
-  c_hg2:       { era:2, icon:'🎫', title:'The second tag', sum:'1920: the same stranger gave Yusuf Khan his key.', text:"A tram ticket, stamped on the back: 'Second tag to Y. Khan, by order of the gentleman in the glass coat. He has not aged since my grandfather drew him.'", pts:{ farid:1 } },
-  c_hg3:       { era:5, icon:'⌛', title:'A note to Farid', sum:"2030: 'Take back what is yours.' Signed: the Hourglass.", text:"A message sent to Farid three weeks ago, from an address that does not exist yet: 'Take back what is yours. The tile opens at 02:09. Signed, the Hourglass.'", pts:{ farid:1 } }
-};
-/* Conversations. topics: plain questions. testimony: a claim you can Press or break by presenting a clue. */
-const NPCS = {
-  meera: { era:5, name:'Dr. Meera Rao', role:'Curator, Mandala Museum', model:'Mage', hide:['Mage_Hat','Mage_Cape'], tint:{ hue:150, sat:1.1, light:1.05, skin:0.62 },
-    at:[ 5.2, 20.5 ], face:[0, 18.5], anim:'Idle', suspect:true, mood:'😟',
-    greet:'Detective. Seven hundred years, that seal survived raiders and fires. One festival night and it is gone.',
-    topics:[
-      { q:'Walk me through last night.', a:'I locked the case at midnight and went home. At four this morning LOTUS-7 found it open. The glass only opens with a staff code, and mine was never used.' },
-      { q:'Who would want the seal?', a:"Collectors, of course. But the loudest is Farid Khan, the antiques man at the southwest stair. He says the seal was his family's.", gives:'c_farid' },
-      { q:'Any legends about the seal?', a:"The founders supposedly hid the city's treasures in a pilgrims' vault. Nobody has ever found it. Most of us call it a myth." }
-    ],
-    testimony:{ claim:'Nobody could get in from below. There is no other way into this dome.', lie:true,
-      press:"I've worked here twelve years. Every door is on camera. Below us is solid stone.",
-      accept:['c_tremor','c_uvtrail','c_echo','c_conduit','c_hatch'],
-      wrong:"That has nothing to do with the floor, detective.",
-      broke:"...Fine. There's an old 1920 hatch in the basement, right under that floor tile. Three weeks ago Farid asked about his 'family history', and I showed it to him. I didn't think...",
-      gives:'c_meera_told', mood:'😰' } },
-  lotus7: { era:5, name:'LOTUS-7', role:'Heritage guide robot', model:'RobotExpressive', robot:true,
-    at:[ -5.6, 21.2 ], face:[0, 18.5], anim:'Idle', suspect:true, mood:'🤖',
-    greet:'GOOD MORNING. I AM LOTUS-7. I GUIDE VISITORS. I DO NOT LIE. MOSTLY.',
-    topics:[
-      { q:'Who opened the case?', a:'CASE OPENED 02:14. MAINTENANCE CODE 4471. CODE 4471 BELONGS TO ARJUN PILLAI, DRONE ENGINEER.', gives:'c_code' },
-      { q:'Did anyone use the doors?', a:"NEGATIVE. ALL DOORS SHUT 00:00 TO 06:00. AT 02:09 MY FLOOR SENSORS FELT A TREMOR UNDER THE TILE BESIDE THE CASE. I LOGGED IT AS 'TRAM GHOST'.", gives:'c_tremor' },
-      { q:'What did you record last night?', needs:['c_code'], a:"PHOTO LOG 22:04: ARJUN PILLAI CARRYING CRATES FOR FARID KHAN. ARJUN'S JACKET AND BADGE HANG ON THE STALL HOOK. I NOTED: 'POOR BADGE HYGIENE'.", gives:'c_robot_photo' },
-      { q:'Could you have taken it?', a:'I AM 1.2 METRES TALL AND MY HANDS ARE FOAM. I AM ALSO OFFENDED.' }
-    ] },
-  arjun: { era:5, name:'Arjun Pillai', role:'Festival drone engineer', model:'Rogue', hide:['Rogue_Cape'], tint:{ hue:200, sat:1.25, light:1.05, skin:0.56 },
-    polar:[0.32, 56], anim:'Idle', suspect:true, mood:'😬',
-    greet:"If this is about my code: I know how it looks. I didn't do it.",
-    topics:[
-      { q:'Where were you at 02:14?', needs:['c_code'], a:'At the drone desk, flying four hundred drones over the lotus lake. Thirty crew watched me. The flight log is public.', gives:'c_alibi' },
-      { q:'What do you think of the seal?', a:"It's a gold stamp. I build things that fly. But the light show was for its 700th birthday, so... it mattered to someone." }
-    ],
-    testimony:{ needs:['c_alibi'], claim:'My badge was on me all evening. I must have dropped it in the crowd after midnight.', lie:true,
-      press:"Crowds, drinks, fireworks. Things fall off. It happens.",
-      accept:['c_robot_photo'],
-      wrong:"How does that prove anything about my badge?",
-      broke:"Okay, okay. Around ten I helped Farid shift crates. I hung my jacket on his stall for twenty minutes, badge and all. I was embarrassed, so I didn't mention it.",
-      gives:'c_badge', mood:'😳' } },
-  farid: { era:5, name:'Farid Khan', role:'Antiques dealer', model:'Barbarian', hide:['Barbarian_Cape'], tint:{ hue:20, sat:0.9, light:0.95, skin:0.66 },
-    polar:[SW + 0.2, 61.5], face:[SW + 0.2, 70], anim:'Idle', suspect:true, mood:'😏',
-    greet:'Ah, the time detective. Buy a legend? Fifty credits, freshly polished.',
-    topics:[
-      { q:'Tell me about your family.', a:"Khans have kept this stall since the stair was built. We were its guardians. The city forgets. Families don't.", gives:'c_farid' },
-      { q:'Nice fur cap.', a:"Grandfather Yusuf's. Keeps the dome's draughts off my head. Why, is it evidence now?" }
-    ],
-    testimony:{ claim:'I closed at eleven, went home and never came back. I slept like a stone.', lie:true,
-      press:'Ask my wife. Ask my cat. Both will tell you I snore.',
-      accept:['c_echo','c_keytag'],
-      wrong:"Cute. Doesn't put me anywhere near that case.",
-      broke:"...So what if I have the key? It was grandfather Yusuf's. He told me the seal was ours before the city took it. Ours!",
-      gives:'c_motive', mood:'😠' } },
-  ilango: { era:0, name:'Master Mason Ilango', role:'Builder of the southwest stair', model:'Barbarian', hide:['Barbarian_Cape','Barbarian_Hat'], tint:{ hue:-35, sat:1.15, light:0.95, skin:0.5 },
-    polar:[SW - 0.17, 66.8], face:[SW, 60], anim:'Idle', mood:'🧱',
-    greet:'Mind the mortar! This stair must be finished before the monsoon.',
-    topics:[
-      { q:'What are you building under the stair?', a:"Under it? Nothing! ...You have honest eyes. A pilgrims' vault, so the city's treasures can hide from raiders. Press the lotus stone on the third step, the one with seven petals.", gives:'c_vault' },
-      { q:'Who else knows?', needs:['c_vault'], a:'My guild, and the Khans at the stall beside the stair. They swore to guard it. Ask Rahim.' }
-    ] },
-  rahim: { era:0, name:'Rahim Khan', role:'Stallkeeper and stair guardian', model:'Rogue_Hooded', hide:[], tint:{ hue:-92, sat:0.62, light:0.9, skin:0.6 },
-    polar:[SW + 0.2, 61.5], face:[SW + 0.2, 70], anim:'Idle', mood:'🙏',
-    greet:'Spices, cloth, good advice. The advice is free.',
-    topics:[
-      { q:'What do you guard here?', needs:['c_vault'], a:'So the mason told you. We guard the stair, my sons and their sons after them. What lies beneath belongs to the city, never to us. That is the oath.', gives:'c_oath' },
-      { q:'Is that a hard promise to keep?', a:'Only for a Khan who forgets it. I pray none of mine ever will.' }
-    ] },
-  devraj: { era:2, name:'Engineer Devraj Menon', role:'City Tramways', model:'Knight', hide:['Knight_Helmet','Knight_Cape'], tint:{ sepia:0.65, hue:10, light:0.95, skin:0.58 },
-    polar:[SW + 0.12, 70], face:[SW, 66], anim:'Idle', mood:'🔧',
-    greet:'Careful. Those cables carry six hundred volts, and so does my temper.',
-    topics:[
-      { q:'Why dig under the southwest stair?', a:"We found an old stone vault down there! Perfect for cables. We ran Conduit 7 from it straight to the Grand Dome's basement for the clockwork motor.", gives:'c_conduit' },
-      { q:'Who has keys to Conduit 7?', needs:['c_conduit'], a:'Two brass tags. One at the tram office. The other with our night watchman, Yusuf Khan. His family stall is right beside the hatch.', gives:'c_watchman' }
-    ] },
-  ada: { era:2, name:'Ada Fernandes', role:'Photographer, City Gazette', model:'Mage', hide:['Mage_Cape','Mage_Hat'], tint:{ sepia:0.55, hue:-30, light:1.0, skin:0.78 },
-    polar:[SW - 0.07, 80], face:[SW, 70], anim:'Idle', mood:'📷',
-    greet:'Hold still, the light is perfect.',
-    topics:[
-      { q:'What are you photographing?', a:"The new conduit works, for Sunday's paper. Look at this plate: watchman Yusuf Khan, proud as a peacock at the hatch, key tag on his belt.", gives:'c_photo' },
-      { q:'Anything odd about the works?', a:'Only that nobody asked who built a vault under a staircase six centuries ago. Engineers! They see a hole, they fill it with wire.' }
-    ] }
-};
-/* Places to investigate. tool: null (look), 'uv', 'scanner' or 'echo'. Several can share one spot; they unlock in order. */
-const SPOTS = {
-  case2030:  { era:5, clue:'c_case',    tool:null,      label:'Examine the display case', at:[0, 18.5], y:1.35 },
-  caseUV:    { era:5, clue:'c_uvtrail', tool:'uv',      label:'Shine the UV torch on the floor', at:[0, 18.5], y:1.35, needs:['c_case'] },
-  tileEcho:  { era:5, clue:'c_echo',    tool:'echo',    label:'Replay the floor tile with the Chrono-Echo', at:TILE, y:0.35, needs:['c_uvtrail'] },
-  dust2030:  { era:5, clue:'c_dust',    tool:'scanner', label:'Scan the green dust', polar:[SW, 66.6], y:0.25 },
-  stall2030: { era:5, clue:'c_keytag',  tool:null,      label:"Search Farid's counter", polar:[SW + 0.2, 64.4], y:1.1, needs:['c_dust'] },
-  stone1350: { era:0, clue:'c_stone',   tool:null,      label:'Press the seven-petal stone', polar:[SW, 60.8], y:0.3, needs:['c_vault'] },
-  hatch1920: { era:2, clue:'c_hatch',   tool:'scanner', label:'Scan the open hatch', polar:[SW, 66.6], y:0.25 }
-};
-/* Evidence-board deductions: connect one clue from each group. */
-const DEDUCTIONS = [
-  { id:'d_code',  q:'How was the glass opened?', a:"With Arjun's stolen code",        groups:[['c_code'], ['c_badge','c_robot_photo']] },
-  { id:'d_below', q:'How did the thief get in?',   a:'Up from below, through Conduit 7', groups:[['c_tremor','c_uvtrail','c_echo'], ['c_conduit','c_hatch','c_meera_told']] },
-  { id:'d_key',   q:'Who could open the tunnel?',  a:"The Khans kept Conduit 7's key",  groups:[['c_keytag'], ['c_watchman','c_photo']] },
-  { id:'d_vault', q:'Where is the seal now?',      a:'In the vault under the third step', groups:[['c_dust','c_motive'], ['c_stone','c_vault']] },
-  { id:'d_hour',  q:'Bonus: who planned it all?',  a:'The Hourglass, who walks through time', groups:[['c_hg3'], ['c_hg1','c_hg2']], bonus:true }
-];
-const REQUIRED = DEDUCTIONS.filter(function(d){ return !d.bonus; });
-const SUSPECTS = ['meera','arjun','farid','lotus7'];
-/* The final confrontation with the culprit: break each claim with the right evidence. */
-const CONFRONT = {
-  culprit:'farid',
-  rebuttals:{
-    meera:"I was home. My door camera, my neighbours and my cat will all say so. You're wasting the morning, detective.",
-    arjun:"I was flying four hundred drones in front of thirty people! Check the flight log!",
-    lotus7:'MY HANDS ARE FOAM. I REPEAT: FOAM.'
-  },
-  claims:[
-    { say:"I was home asleep at 02:09. You have no witness, detective. None.", accept:['c_echo'], hint:'Who did the chrono-echo show at 02:09?', hit:"...A fur cap. Grandfather's cap. You saw that?" },
-    { say:'The case needs a staff code. I am an antiques dealer, not a museum guard.', accept:['c_badge','c_robot_photo'], hint:"Whose badge, with the code printed on it, sat at Farid's stall?", hit:"Arjun's jacket... it was hanging right there. I only looked at the badge for a moment." },
-    { say:'Search my stall, my house, anywhere you like. You will never find the seal.', accept:['c_stone','c_vault'], hint:"Where would a guardian family hide something? Think about the third step.", hit:'...Under the third step. Where it was always safest. Where it belongs to us.' }
-  ],
-  hearts:3
-};
-/* Gadgets and upgrades. Costs are in chrono shards (◆), earned through good detective work. */
-const GADGETS = {
-  uv:      { icon:'🔦', name:'UV Torch',       desc:'Reveals dust, prints and traces invisible to the eye.', owned:1, up:[ { cost:2, name:'Wide Beam', desc:'UV traces glow bigger and brighter, easier to spot.' } ] },
-  scanner: { icon:'🔬', name:'Forensic Scanner', desc:'Analyses what something is made of, and how old it is.', owned:1, up:[ { cost:3, name:'Deep Scan', desc:'Every scan earns +1 bonus ◆.' } ] },
-  echo:    { icon:'⏳', name:'Chrono-Echo',     desc:'Replays the last moments of the past at a spot.', owned:0, unlock:3, up:[ { cost:3, name:'Long Echo', desc:'Echoes play in slow motion with a clearer view.' } ] },
-  pulse:   { icon:'💓', name:'Pulse Reader',    desc:"Shows when someone's heart races during their testimony.", owned:0, unlock:3, up:[ { cost:3, name:'Truth Lens', desc:'Glows on the evidence that breaks a lie.' } ] },
-  drone:   { icon:'🛸', name:'Scout Drone',     desc:'Marks every open lead in this era with a beam of light.', owned:0, unlock:4, rank:2, up:[] }
-};
-const SHARDS = { clue:1, lie:2, deduction:2, solve:5, hint:1 };
-const ERA_SUB = { 0:'Golden dawn over the new stair', 2:'Fog, brass and gaslight', 5:'Neon rain, hours after the theft' };
-const HL_TERMS = ['02:14','02:09','22:04','4471','Conduit 7','CONDUIT 7','LOTUS-7','Farid Khan','FARID KHAN','Farid','Arjun','ARJUN PILLAI','Yusuf Khan','Yusuf','fur cap','floor tile','TILE','third step','seven petals','lotus stone',"pilgrims' vault",'key tag','badge','BADGE','vault','tunnel','hatch'];
+/* ============================ CHRONO DETECTIVE ============================ */
 
 /* ---------- kept foundations: characters, props, crowds, portraits ---------- */const texTintCache = {};
 
@@ -6235,7 +6546,9 @@ function tintTexture(src, tint, key){
   return t;
 }
 const BLOB_G = new THREE.PlaneGeometry(1.5,1.5), BLOB_M = (function(){ const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32,32,2,32,32,32); g.addColorStop(0,'rgba(0,0,0,0.75)'); g.addColorStop(0.45,'rgba(0,0,0,0.38)'); g.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0,0,64,64); return new THREE.MeshBasicMaterial({ map:new THREE.CanvasTexture(c), transparent:true, depthWrite:false }); })();
+function ghostMat(r, g, b, o){ return new THREE.MeshStandardMaterial({ color:0x000000, emissive:new THREE.Color(r*0.55,g*0.55,b*0.55), roughness:1, metalness:0, envMapIntensity:0, transparent:true, opacity:o, depthWrite:false, blending:THREE.AdditiveBlending, skinning:true }); }
 function makeCharacter(model, opts){
+  if (model === 'Biscuit') return makeBiscuit();
   opts = opts || {};
   const src = ASSET.models[model];
   if (!src || !THREE.SkeletonUtils) return null;
@@ -6261,11 +6574,11 @@ function makeCharacter(model, opts){
   const box = new THREE.Box3().setFromObject(root);
   const hgt = Math.max(0.1, box.max.y - box.min.y);
   const holder = new THREE.Group();
-  const s = (opts.height || 1.74) / hgt;
-  root.scale.multiplyScalar(s); root.position.y = -box.min.y*s;
+  const kit = /^(Knight|Mage|Rogue|Rogue_Hooded|Barbarian)$/.test(model), s = (opts.height || 1.74) / (kit ? 2.2 : hgt);
+  root.scale.multiplyScalar(s); root.position.y = kit ? 0 : -box.min.y*s;
   holder.add(root);
   if (!opts.noBlob){ const bl = new THREE.Mesh(BLOB_G, BLOB_M); bl.rotation.x = -PI/2; bl.position.y = 0.025; bl.scale.setScalar((opts.height || 1.74)*0.62); bl.userData.noExport = true; bl.renderOrder = 1; holder.add(bl); }
-  const clips = model === 'RobotExpressive' ? src.animations : (ASSET.models.Knight ? ASSET.models.Knight.animations : src.animations);
+  const clips = model === 'RobotExpressive' || model === 'Parrot' ? src.animations : (ASSET.models.Knight ? ASSET.models.Knight.animations : src.animations);
   const mixer = new THREE.AnimationMixer(root);
   const ch = { holder:holder, root:root, mixer:mixer, clips:clips, cur:null, curName:'' };
   ch.play = function(name, fade, once){
@@ -6278,6 +6591,7 @@ function makeCharacter(model, opts){
     ch.cur = a; ch.curName = name;
   };
   root.traverse(function(o){ if (!ch.head && o.isBone && /head/i.test(o.name)) ch.head = o; });
+  if (opts.acc) dressUp(ch, opts.acc);
   return ch;
 }
 function nameSprite(text, sub){
@@ -6478,23 +6792,23 @@ function makePortraits(){
   const cast = Object.assign({}, NPCS, LOOKS);
   Object.keys(cast).forEach(function(id){
     const d = cast[id];
-    const ch = makeCharacter(d.model, { noBlob:true, hide:d.hide, tint:d.tint, height: d.robot ? 1.3 : 1.74 });
+    const ch = makeCharacter(d.model, { noBlob:true, hide:d.hide, tint:d.tint, acc:d.acc, height: d.robot ? 1.3 : 1.74 });
     if (!ch) return;
     ch.play(d.robot ? 'Idle' : 'Idle', 0.01); ch.mixer.update(0.4);
     ps.add(ch.holder);
     ch.holder.updateMatrixWorld(true);
     const hp = new THREE.Vector3();
-    if (ch.head) ch.head.getWorldPosition(hp); else hp.set(0, d.robot ? 1.0 : 1.5, 0);
+    if (ch.head) ch.head.getWorldPosition(hp); else hp.set(0, d.bird ? 0.14 : d.robot ? 1.0 : 1.5, 0);
     hp.y += d.robot ? 0.22 : 0.12;
     ch.holder.rotation.y = d.robot ? 0.15 : 0.35;
-    pc.position.set(hp.x + 0.2, hp.y + 0.02, hp.z + (d.robot ? 1.7 : /^Rogue/.test(d.model) ? 2.35 : 1.75)); pc.lookAt(hp.x, hp.y + (/^Rogue/.test(d.model) ? 0.1 : -0.03), hp.z);
+    pc.position.set(hp.x + 0.2, hp.y + 0.02, hp.z + (d.bird ? 1.55 : d.robot ? 1.7 : 2.45)); pc.lookAt(hp.x, hp.y + (d.robot ? -0.03 : 0.1), hp.z);
     renderer.setRenderTarget(rtP); renderer.setClearColor(0x000000, 0); renderer.clear();
     renderer.render(ps, pc);
     renderer.readRenderTargetPixels(rtP, 0, 0, size, size, px);
     renderer.setRenderTarget(null);
     const c = document.createElement('canvas'); c.width = size; c.height = size;
     const x = c.getContext('2d');
-    const eraCol = d.era === 0 ? ['#5a4630','#c9a86a'] : d.era === 2 ? ['#3b3128','#b89a74'] : ['#163a44','#5fd3c6'];
+    const eraCol = INDOOR ? (d.era === 2 ? ['#0e1734','#4460a8'] : ['#1f5e62','#f0b45a']) : d.era === 0 ? ['#5a4630','#c9a86a'] : d.era === 2 ? ['#3b3128','#b89a74'] : ['#163a44','#5fd3c6'];
     const gr = x.createRadialGradient(size*0.5, size*0.4, 10, size*0.5, size*0.5, size*0.75);
     gr.addColorStop(0, eraCol[1]); gr.addColorStop(1, eraCol[0]); x.fillStyle = gr; x.fillRect(0,0,size,size);
     const img = x.createImageData(size, size);
@@ -6531,7 +6845,7 @@ function spawnSeal(){
 const GAME = { found:new Set(), locks:new Set(), seenParts:new Set(), shared:new Set(), seed:String(Math.random()).slice(2,10), lostHeart:false, talked:new Set(), asked:new Set(), broke:new Set(), deductions:new Set(), links:[],
   shards:0, gadgets:{ uv:1, scanner:1, echo:0, pulse:0, drone:0 }, solved:false, attempts:0, t0:Date.now(), playMs:0, briefed:false,
   npc:{}, spot:{}, near:null, crowd:[], portraits:{}, dialog:null, ending:false, busy:false };
-let SAVE_KEY = 'chronoDetective.case1.v3';
+let SAVE_KEY = CASE_ID === 2 ? 'chronoDetective.case2.v1' : 'chronoDetective.case1.v3';
 function saveGame(){
   try{ localStorage.setItem(SAVE_KEY, JSON.stringify({ found:[...GAME.found], locks:[...GAME.locks], seenParts:[...GAME.seenParts], seed:GAME.seed, lostHeart:GAME.lostHeart, talked:[...GAME.talked], asked:[...GAME.asked], broke:[...GAME.broke],
     deductions:[...GAME.deductions], links:GAME.links, shards:GAME.shards, gadgets:GAME.gadgets, solved:GAME.solved, attempts:GAME.attempts,
@@ -6598,9 +6912,9 @@ function footprintTex(){
 function buildCaseEraV3(era){
   const rt = eraObjs[era]; if (!rt) return;
   const group = rt.group;
-  safe('dressing ' + ERAS[era].year, function(){ dressEra(era, group, rt); });
-  safe('case props ' + ERAS[era].year, function(){ buildCaseProps(era, group, rt); });
-  if (era === 5){
+  safe('dressing ' + ERAS[era].year, function(){ (INDOOR ? dressMarigold : dressEra)(era, group, rt); });
+  if (!INDOOR) safe('case props ' + ERAS[era].year, function(){ buildCaseProps(era, group, rt); });
+  if (era === 5 && !INDOOR){
     // the stone floor tile beside the case, and UV footprints hidden until the torch finds them
     const tile = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.06, 1.5), MAT.marble);
     tile.position.set(TILE[0], TERRACE_Y + 0.03, TILE[1]); tile.receiveShadow = true; group.add(tile);
@@ -6615,16 +6929,16 @@ function buildCaseEraV3(era){
   }
   Object.keys(NPCS).forEach(function(id){
     const d = NPCS[id]; if (d.era !== era) return;
-    const ch = makeCharacter(d.model, { hide:d.hide, tint:d.tint, height: d.robot ? 1.3 : 1.74 });
+    const ch = makeCharacter(d.model, { hide:d.hide, tint:d.tint, acc:d.acc, noBlob:!!d.bird, height: d.bird ? 0.62 : d.robot ? 1.3 : 1.74 });
     if (!ch) return;
     const p = defPos(d);
-    ch.holder.position.set(p.x, groundHeight(p.x, p.z), p.z);
+    ch.holder.position.set(p.x, groundHeight(p.x, p.z) + (d.bird ? 1.22 : 0), p.z);
     const f = d.face ? (d.polar ? polar(d.face[0], d.face[1]) : new THREE.Vector3(d.face[0], 0, d.face[1])) : new THREE.Vector3(0, 0, 0);
     ch.baseYaw = Math.atan2(f.x - p.x, f.z - p.z);
     ch.holder.rotation.y = ch.baseYaw;
     group.add(ch.holder);
     ch.play(d.anim || 'Idle', 0.01);
-    const H = d.robot ? 1.3 : 1.74;
+    const H = d.bird ? 0.6 : d.robot ? 1.3 : 1.74;
     const label = nameSprite(d.name.split(' ').slice(-2).join(' '), d.role.split(',')[0]);
     label.position.set(0, H + 0.55, 0); ch.holder.add(label);
     const alert = alertSprite(); alert.position.set(0, H + 1.0, 0); ch.holder.add(alert);
@@ -6641,8 +6955,8 @@ function buildCaseEraV3(era){
       ch.holder.rotation.y += dy * Math.min(1, dt*4);
       alert.position.y = H + 1.0 + Math.sin(t*3)*0.06;
       const near = dx*dx + dz*dz < 12 || GAME.dialog === id;
-      label.visible = !near;
-      alert.visible = !near && !GAME.solved && npcHasNew(id); ch.beam.visible = GAME.gadgets.drone > 0 && alert.visible;
+      label.visible = !near && !Film.on;
+      alert.visible = !near && !Film.on && !GAME.solved && npcHasNew(id); ch.beam.visible = GAME.gadgets.drone > 0 && alert.visible;
     });
   });
   Object.keys(SPOTS).forEach(function(id){
@@ -6663,7 +6977,7 @@ function buildCaseEraV3(era){
       g.position.y = groundHeight(p.x, p.z) + d.y + Math.sin(t*2)*0.05;
     });
   });
-  buildCrowd(era, group, rt);
+  if (!INDOOR) buildCrowd(era, group, rt);
   refreshMarkers();
 }
 function spotAvailable(id){ const d = SPOTS[id]; return !has(d.clue) && needsMet(d.needs); }
@@ -6686,38 +7000,24 @@ function npcHasNew(id){
 }
 
 /* ============================ objectives ============================ */
-const STEPS = [
-  { c:'c_case', text:'Examine the empty display case', era:5, spot:'case2030' },
-  { c:'c_uvtrail', text:'Use your 🔦 UV torch at the display case', era:5, spot:'caseUV', duty:'tools' },
-  { c:'c_code', text:'Ask LOTUS-7 who opened the case', era:5, npc:'lotus7' },
-  { c:'c_alibi', text:'Ask Arjun where he was at 02:14', era:5, npc:'arjun', pre:['c_code'] },
-  { c:'c_robot_photo', text:'Ask LOTUS-7 what it recorded last night', era:5, npc:'lotus7', pre:['c_code'] },
-  { c:'c_badge', text:'Break Arjun’s story: present the evidence that contradicts it', era:5, npc:'arjun', pre:['c_alibi','c_robot_photo'], duty:'lies' },
-  { c:'c_dust', text:'🔬 Scan the green dust at the southwest stair', era:5, spot:'dust2030', duty:'tools' },
-  { done:function(){ return GAME.talked.has('farid') || has('c_motive'); }, text:'Question Farid Khan at his stall', era:5, npc:'farid' },
-  { done:function(){ return GAME.gadgets.echo > 0 || has('c_echo'); }, text:'Unlock the ⏳ Chrono-Echo in your gadgets', era:-3, duty:'tools', pre:['c_uvtrail'] },
-  { c:'c_echo', text:'⏳ Replay the floor tile beside the case', era:5, spot:'tileEcho', duty:'tools', pre:['c_uvtrail'] },
-  { c:'c_vault', text:'Ask the mason of 1350 about the stair', era:0, npc:'ilango', duty:'e0' },
-  { c:'c_stone', text:'Press the seven-petal stone on the third step', era:0, spot:'stone1350', pre:['c_vault'], duty:'e0' },
-  { c:'c_conduit', text:'In 1920, find out who dug under the stair', era:2, npc:'devraj', duty:'e2' },
-  { done:function(){ return has('c_watchman') || has('c_photo'); }, text:'Find out who held the Conduit 7 key', era:2, npc:'devraj', pre:['c_conduit'], duty:'e2' },
-  { c:'c_keytag', text:'Search Farid’s counter', era:5, spot:'stall2030', pre:['c_dust'] },
-  { done:function(){ return !Net.started || GAME.locks.size >= 3; }, text:'🌀 Open the Time Locks together at the Founders’ pillar', era:-4 },
+const STEPS = K.steps.concat([
+  { done:function(){ return !Net.started || GAME.locks.size >= 3; }, text:K.lockIcon + ' Open the Time Locks together at ' + K.lockSay, era:-4 },
   { done:function(){ return theoryDone(); }, text:'Connect clues on your evidence board', era:-2 },
   { done:function(){ return GAME.solved; }, text:'⚖️ Confront the culprit from your evidence board', era:-2 }
-];
+]);
+const MAIN = K.steps.length;
 function theoryDone(){ return REQUIRED.every(function(d){ return GAME.deductions.has(d.id); }); }
 function dedCount(){ return REQUIRED.filter(function(d){ return GAME.deductions.has(d.id); }).length; }
 function theoryReady(){ return theoryDone() && (!Net.started || GAME.locks.size >= 3); }
 function stepDone(s){ return s.c ? has(s.c) : s.done(); }
 /* In a team, each player gets the next lead that is theirs to do; the home era comes first. */
 function currentObjective(){
-  if (GAME.solved) return { text:'Case closed. Explore the city freely', era:-1, idx:STEPS.length };
+  if (GAME.solved) return { text:'Case closed. Explore freely', era:-1, idx:STEPS.length };
   const open = STEPS.map(function(s, i){ return { s:s, i:i }; }).filter(function(o){ return !stepDone(o.s); });
   let pick = open[0];
   if (Net.started){
-    const home = ROLES[Net.me.r].home, mine = open.filter(function(o){ return o.i < 16 && needsMet(o.s.pre) && canDo(o.s.duty); });
-    pick = mine.find(function(o){ return o.s.duty && owner(o.s.duty) === null && ROLES[Net.me.r].duty.indexOf(o.s.duty) >= 0; }) || mine.find(function(o){ return o.s.era === home; }) || mine[0] || open.find(function(o){ return o.i >= 15; }) || open[0];
+    const home = ROLES[Net.me.r].home, mine = open.filter(function(o){ return o.i <= MAIN && needsMet(o.s.pre) && canDo(o.s.duty); });
+    pick = mine.find(function(o){ return o.s.duty && owner(o.s.duty) === null && ROLES[Net.me.r].duty.indexOf(o.s.duty) >= 0; }) || mine.find(function(o){ return o.s.era === home; }) || mine[0] || open.find(function(o){ return o.i >= MAIN; }) || open[0];
   }
   const s = pick.s; let text = s.text, era = s.era;
   if (pick.i === STEPS.length - 2) text += ' (' + dedCount() + '/' + REQUIRED.length + ')';
@@ -6731,8 +7031,8 @@ function updateObjectiveHUD(){
   const arrow = $('compassArrow'), txt = $('compassTxt');
   document.querySelectorAll('.eraBtn').forEach(function(b){ b.classList.toggle('pulse', +b.dataset.era === o.era && o.era !== state.era); });
   $('btnCase').classList.toggle('pulse', o.era === -2);
-  $('btnGadgets').classList.toggle('pulse', o.era === -3);
-  if (o.era === -2 || o.era === -3){ arrow.style.opacity = '0'; txt.textContent = 'Open ▸'; return; }
+  $('btnGadgets').classList.toggle('pulse', o.era === -3); $('btnChat').classList.toggle('pulse', o.era === -5);
+  if (o.era === -2 || o.era === -3 || o.era === -5){ arrow.style.opacity = '0'; txt.textContent = 'Open ▸'; return; }
   if (o.era < 0 || !o.pos){ arrow.style.opacity = '0'; txt.textContent = ''; return; }
   if (o.era !== state.era){ arrow.style.opacity = '0'; txt.textContent = '⏳ Go to ' + ERAS[o.era].year; return; }
   const cp = player, fwd = new THREE.Vector3(); camera.getWorldDirection(fwd);
@@ -6745,6 +7045,7 @@ function compassGo(){
   const o = currentObjective();
   if (o.era === -2){ openBoard(); return; }
   if (o.era === -3){ openGadgets(); return; }
+  if (o.era === -5){ openChat(); return; }
   if (o.era >= 0 && o.era !== state.era){ setEra(o.era); return; }
   if (o.pos){
     const c = player, dx = o.pos.x - c.x, dz = o.pos.z - c.z, d = Math.hypot(dx, dz) || 1;
@@ -6763,7 +7064,7 @@ function interactables(){
     const tool = s.def.tool, owned = !tool || GAME.gadgets[tool] > 0;
     list.push({ kind:'spot', id:id, pos:s.pos, label: owned ? ({ uv:'🔦 ', scanner:'🔬 ', echo:'⏳ ' }[tool] || '🔍 ') + s.def.label : '🔒 Needs the ' + GADGETS[tool].name });
   });
-  if (PILLAR && CASE_ERAS.indexOf(state.era) >= 0) list.push({ kind:'lock', id:'lock', pos:new THREE.Vector3(PILLAR[0],0,PILLAR[1]), label: GAME.locks.size < 3 ? '🌀 Study the Founders’ pillar' : '🌀 Read the open pillar' });
+  if (PILLAR && CASE_ERAS.indexOf(state.era) >= 0) list.push({ kind:'lock', id:'lock', pos:new THREE.Vector3(PILLAR[0],0,PILLAR[1]), label: GAME.locks.size < 3 ? K.lockIcon + ' Study ' + K.lockSay : K.lockIcon + ' Read ' + K.lockSay });
   return list;
 }
 function updateNearest(){
@@ -6830,7 +7131,7 @@ function useSpot(id){
     fx('scan', '🔬 ANALYSING SAMPLE…', 1800);
     setTimeout(function(){ GAME.busy = false; reveal(GAME.gadgets.scanner >= 2 ? 1 : 0); }, 1800);
   } else if (tool === 'echo'){
-    playEcho(function(){ GAME.busy = false; reveal(0); });
+    (K.echo ? playEcho2 : playEcho)(function(){ GAME.busy = false; reveal(0); });
   }
 }
 function playEcho(done){
@@ -6840,8 +7141,8 @@ function playEcho(done){
   GAME.echoing = true;
   const ghost = makeCharacter('Barbarian', { hide:['Barbarian_Cape'], height:1.78 });
   if (!ghost){ GAME.echoing = false; done(); return; }
-  const gm = new THREE.MeshBasicMaterial({ color:new THREE.Color(0.22,1.1,2.1), transparent:true, opacity:0.6, depthWrite:false, blending:THREE.AdditiveBlending, skinning:true });
-  ghost.root.traverse(function(o){ if (o.isMesh){ o.material = gm; o.castShadow = false; } });
+  const gm = ghostMat(0.22,1.1,2.1, 0.6);
+  ghost.root.traverse(function(o){ if (o.isMesh && !o.isSkinnedMesh){ o.visible = false; return; } if (o.isMesh){ o.material = gm; o.castShadow = false; } });
   ghost.holder.userData.noExport = true;
   const rt = eraObjs[5]; rt.group.add(ghost.holder);
   const base = TERRACE_Y, tx = TILE[0], tz = TILE[1], cx = -0.75;
@@ -7028,7 +7329,7 @@ function openPicker(title, accept, onPick){
 function showClueCard(cid, fresh){
   const c = CLUES[cid];
   $('clueStamp').textContent = fresh ? 'NEW CLUE · ◆ +1' : 'CLUE';
-  $('clueEra').textContent = ERAS[c.era].year + ' AD';
+  $('clueEra').textContent = ERAS[c.era].year + K.suffix;
   $('clueIcon').textContent = c.icon;
   $('clueTitle').textContent = c.title;
   $('clueSum').innerHTML = highlight(c.sum);
@@ -7043,7 +7344,7 @@ function showClueCard(cid, fresh){
 
 /* ============================ evidence board ============================ */
 let boardTab = 'board', boardSel = [];
-function suspicion(id){ let s = 0; GAME.found.forEach(function(c){ const p = CLUES[c].pts; if (p && p[id]) s += p[id]; }); if (GAME.broke.has(id) && id !== 'farid') s -= 1; return Math.max(0, s); }
+function suspicion(id){ let s = 0; GAME.found.forEach(function(c){ const p = CLUES[c].pts; if (p && p[id]) s += p[id]; }); if (GAME.broke.has(id) && id !== CONFRONT.culprit) s -= 1; return Math.max(0, s); }
 function openBoard(tab){ boardTab = tab || 'board'; boardSel = []; renderBoard(); openModal('caseModal'); }
 function toggleBoard(){ if ($('caseModal').style.display === 'flex' && !$('caseModal').classList.contains('hide')) closeModal('caseModal'); else openBoard(); }
 function renderBoard(){
@@ -7181,7 +7482,7 @@ function showHint(){
     const a = d.groups[0].find(has), b = d.groups[1].find(has);
     extra = a && b ? ' Try connecting “' + CLUES[a].title + '” with “' + CLUES[b].title + '”.' : ' You still need more clues for: ' + d.q;
   }
-  const lie = ['arjun','meera','farid'].find(function(id){ const tm = NPCS[id].testimony; return needsMet(tm.needs) && !GAME.broke.has(id) && tm.accept.some(has); });
+  const lie = K.liars.find(function(id){ const tm = NPCS[id].testimony; return needsMet(tm.needs) && !GAME.broke.has(id) && tm.accept.some(has); });
   if (!extra && lie) extra = ' Also: ' + NPCS[lie].name + "'s story doesn't fit “" + CLUES[NPCS[lie].testimony.accept.find(has)].title + '”.';
   toast('📡 Inspector Nair: ' + escHTML(o.text) + '.' + escHTML(extra), 7000);
 }
@@ -7201,7 +7502,7 @@ function renderConfront(msg, who){
   $('cfHearts').textContent = hearts();
   const body = $('cfStage'); body.innerHTML = '';
   if (Conf.stage === 'choose'){
-    body.innerHTML = '<div class="cfAsk display">Who took the Lotus Seal?</div>' + (msg ? '<div class="cfLine"><img src="' + (GAME.portraits[who] || '') + '" alt=""/><p>“' + highlight(msg) + '”</p></div>' : '');
+    body.innerHTML = '<div class="cfAsk display">' + escHTML(CONFRONT.ask) + '</div>' + (msg ? '<div class="cfLine"><img src="' + (GAME.portraits[who] || '') + '" alt=""/><p>“' + highlight(msg) + '”</p></div>' : '');
     const grid = document.createElement('div'); grid.className = 'optGrid four';
     SUSPECTS.forEach(function(id){
       const b = document.createElement('button'); b.type = 'button'; b.className = 'opt';
@@ -7213,7 +7514,7 @@ function renderConfront(msg, who){
   } else if (Conf.stage === 'claims'){
     const c = CONFRONT.claims[Conf.step];
     body.innerHTML = '<div class="cfProgress">Claim ' + (Conf.step + 1) + ' of ' + CONFRONT.claims.length + '</div>' +
-      '<div class="cfBig"><img src="' + (GAME.portraits.farid || '') + '" alt=""/><div class="cfSay"><span class="tagT">FARID</span><p>“' + highlight(c.say) + '”</p></div></div>' +
+      '<div class="cfBig"><img src="' + (GAME.portraits[CONFRONT.culprit] || '') + '" alt=""/><div class="cfSay"><span class="tagT">' + CONFRONT.who.toUpperCase() + '</span><p>“' + highlight(c.say) + '”</p></div></div>' +
       (msg ? '<p class="cfMsg">' + highlight(msg) + '</p>' : '');
     const row = document.createElement('div'); row.className = 'endBtns';
     const pres = document.createElement('div'); pres.className = 'btnPrimary'; pres.textContent = '📎 Present evidence';
@@ -7223,18 +7524,18 @@ function renderConfront(msg, who){
           stamp('GOTCHA!');
           const hit = c.hit; Conf.step++;
           if (Conf.step >= CONFRONT.claims.length){ Conf.stage = 'won'; renderConfront(hit); return; }
-          renderConfront('Farid: “' + hit + '”');
+          renderConfront(CONFRONT.who + ': “' + hit + '”');
         } else loseHeart('That evidence does not break his claim. ' + (GAME.gadgets.pulse >= 1 ? 'Hint: ' + c.hint : ''));
       });
     });
     row.appendChild(pres); body.appendChild(row);
   } else if (Conf.stage === 'won'){
-    body.innerHTML = '<div class="cfBig"><img src="' + (GAME.portraits.farid || '') + '" alt=""/><div class="cfSay"><span class="tagT">FARID</span><p>“' + highlight(msg || '') + '”</p></div></div><p class="cfMsg">Farid sinks onto the stall stool. It is over.</p>';
-    const b = document.createElement('div'); b.className = 'btnPrimary big'; b.textContent = '🪷 Recover the seal';
+    body.innerHTML = '<div class="cfBig"><img src="' + (GAME.portraits[CONFRONT.culprit] || '') + '" alt=""/><div class="cfSay"><span class="tagT">' + CONFRONT.who.toUpperCase() + '</span><p>“' + highlight(msg || '') + '”</p></div></div><p class="cfMsg">' + CONFRONT.won + '</p>';
+    const b = document.createElement('div'); b.className = 'btnPrimary big'; b.textContent = CONFRONT.button;
     b.addEventListener('click', function(){ closeModal('confrontModal'); addShards(SHARDS.solve, 'case solved'); playEnding(); });
     body.appendChild(b);
   } else if (Conf.stage === 'lost'){
-    body.innerHTML = '<div class="cfAsk display">The case collapses</div><p class="cfMsg">Farid walks away with a smile. Inspector Nair: “Regroup, detective. Check your board and your gadgets, then try again.”</p>';
+    body.innerHTML = '<div class="cfAsk display">The case collapses</div><p class="cfMsg">' + CONFRONT.lost + ' Inspector Nair: “Regroup, detective. Check your board and your gadgets, then try again.”</p>';
     const b = document.createElement('div'); b.className = 'btnPrimary big'; b.textContent = 'Regroup';
     b.addEventListener('click', function(){ closeModal('confrontModal'); });
     body.appendChild(b);
@@ -7257,34 +7558,31 @@ function playEnding(by){
   GAME.ending = true; GAME.solved = true; GAME.newBadges = [];
   const team = Net.started ? Net.size() : 1, mins = (GAME.playMs + Date.now() - GAME.t0)/60000;
   Career.d.solved++; Career.add(XP.solve + (GAME.lostHeart ? 0 : XP.flawless) + (team > 1 ? XP.team : 0));
-  const got = { closed:true, flawless:!GAME.lostHeart, liar:GAME.broke.size >= 3, paradox:GAME.locks.size >= 3, complete:GAME.found.size >= Object.keys(CLUES).length, swift:mins < 20, duo:team > 1, squad:team >= 4 };
+  const got = { closed:CASE_ID === 1, marigold:CASE_ID === 2, flawless:!GAME.lostHeart, liar:GAME.broke.size >= K.liars.length, paradox:GAME.locks.size >= 3, complete:GAME.found.size >= Object.keys(CLUES).length, swift:mins < 20, duo:team > 1, squad:team >= 4 };
   Object.keys(got).forEach(function(k){ if (got[k] && Career.badge(k)) GAME.newBadges.push(k); });
   saveGame(); closeDialogue(); if (lockOpen) closeLock();
-  ['caseModal','clueModal','gadgetModal','picker','confrontModal','briefModal','careerModal'].forEach(closeModal);
-  if (by) toast('⚖️ <b>' + escHTML(by) + '</b> cornered Farid Khan. The case is solved!', 5200);
+  ['caseModal','clueModal','gadgetModal','picker','confrontModal','briefModal','careerModal','chatModal'].forEach(closeModal);
+  if (by) toast('⚖️ <b>' + escHTML(by) + '</b> broke ' + CONFRONT.who + '’s story. The case is solved!', 5200);
   const go = function(){
+    if (INDOOR){ flyTo(new THREE.Vector3(0.6,0,6.4), new THREE.Vector3(-2.0,1.7,0), 2.6, { lift:0.3, onDone:function(){ spawnHourglass(); setTimeout(showEndCard, 3800); } }); return; }
     flyTo(polar(SW, 71), new THREE.Vector3(polar(SW, 60.8).x, 2.2, polar(SW, 60.8).z), 3.2, { lift:0.4, onDone:function(){ spawnSeal(); heroEmote('Cheer', 2400); setTimeout(showEndCard, 3800); } });
   };
   if (state.era !== 5){ setEra(5); setTimeout(go, 1700); } else go();
   updateCaseHUD();
 }
-const EPILOGUE = [
-  { icon:'🧑‍⚖️', text:'Farid Khan confessed by noon.' },
-  { icon:'🤝', text:'He called the seal his birthright. But in 1350 the Khans swore to guard the vault for the city, never to own it.' },
-  { icon:'🪷', text:"Conduit 7, Arjun's borrowed badge and the seven-petal stone did the rest. The seal was waiting under the third step." }
-];
+const EPILOGUE = K.epilogue;
 function showEndCard(){
   const mins = Math.max(1, Math.round((GAME.playMs + Date.now() - GAME.t0)/60000));
   const total = Object.keys(CLUES).length, a = GAME.attempts, lies = GAME.broke.size;
-  const rank = a === 0 && lies >= 3 && GAME.found.size >= total - 5 ? 'Master of Time' : a === 0 ? 'Sharp-eyed Detective' : a <= 2 ? 'Detective' : 'Rookie Detective';
+  const rank = a === 0 && lies >= K.liars.length && GAME.found.size >= total - 5 ? 'Master of Time' : a === 0 ? 'Sharp-eyed Detective' : a <= 2 ? 'Detective' : 'Rookie Detective';
   $('endRank').textContent = rank;
-  $('endStats').innerHTML = [['🗂', GAME.found.size + '/' + total, 'clues'], ['🎤', lies + '/3', 'lies caught'], ['◆', GAME.shards, 'shards'], ['⏱', mins, 'minutes']]
+  $('endStats').innerHTML = [['🗂', GAME.found.size + '/' + total, 'clues'], ['🎤', lies + '/' + K.liars.length, 'lies caught'], ['◆', GAME.shards, 'shards'], ['⏱', mins, 'minutes']]
     .map(function(s){ return '<div class="st"><span>' + s[0] + '</span><b>' + s[1] + '</b><i>' + s[2] + '</i></div>'; }).join('');
   $('endText').innerHTML = EPILOGUE.map(function(e){ return '<div class="epi"><span>' + e.icon + '</span><p>' + highlight(e.text) + '</p></div>'; }).join('');
   const nb = $('endBadges'); nb.innerHTML = '';
   (GAME.newBadges || []).forEach(function(k){ const b = document.createElement('button'); b.type = 'button'; b.textContent = BADGES[k].icon + ' ' + BADGES[k].name + ' · share'; b.addEventListener('click', function(){ shareCard(k); }); nb.appendChild(b); });
   $('endXP').textContent = '+' + Career.run + ' XP · ' + RANKS[Career.level()].icon + ' ' + RANKS[Career.level()].name;
-  $('endTease').textContent = GAME.locks.size >= 3 ? 'One question stays open. Someone in a glass coat has been arranging this theft since 1350. Case 2: The Hourglass.' : 'The Founders’ pillar is still humming. Three Time Locks hold the rest of the story.';
+  $('endTease').textContent = GAME.locks.size >= 3 ? K.teaseOpen : K.teaseShut;
   openModal('endModal');
 }
 
@@ -7301,7 +7599,7 @@ const BRIEF = [
   { icon:'🗂', head:'Build your theory', sub:'Evidence board', body:'Connect clues that explain each other. Four deductions, and you can confront the culprit.' }
 ];
 BRIEF.splice(0, 2);
-BRIEF.push({ icon:'🌀', head:'The Founders’ pillar', sub:'Three Time Locks', body:'The same pillar stands in every century. Each era shows one part of the puzzle. Open all three to learn who is really behind this.' });
+BRIEF.push(K.brief);
 let briefIdx = 0;
 function renderBrief(){
   const b = BRIEF[briefIdx], el = $('briefSlide');
@@ -7350,8 +7648,12 @@ function wireGameUI(){
 function buildCaseEra(e){ buildCaseEraV3(e); }
 /* ============================ v4 look: one cinematic identity per era ============================ */
 /* 1350 golden dawn · 1920 fog and gaslight · 2030 neon rain. The time button can still override. */
-const ERA_TOD = { 0:'dawn', 2:'gaslight', 5:'neon' };
-const ERA_GRADE = {
+const ERA_TOD = INDOOR ? { 0:'eve', 2:'black', 5:'after' } : { 0:'dawn', 2:'gaslight', 5:'neon' };
+const ERA_GRADE = INDOOR ? {
+  0: { sat:1.12, con:0.24, shad:[-0.004,0.004,0.016], high:[0.024,0.010,-0.018], wet:0.42, env:0.55, exp:1.05 },
+  2: { sat:0.88, con:0.34, shad:[-0.012,0.002,0.040], high:[-0.004,0.006,0.026], wet:0.5, env:0.28, exp:1.35 },
+  5: { sat:1.02, con:0.30, shad:[-0.010,0.004,0.028], high:[0.016,0.004,-0.004], wet:0.42, env:0.42, exp:1.05 }
+} : {
   0: { sat:1.04, con:0.30, shad:[-0.004,0.000,0.024],  high:[0.022,0.012,-0.020], wet:0.0,  env:0.85, exp:1.0 },
   2: { sat:0.80, con:0.30, shad:[-0.012,0.002,0.026],  high:[0.050,0.020,-0.040], wet:0.55, env:0.55, exp:1.12 },
   5: { sat:1.08, con:0.34, shad:[-0.014,0.006,0.034],  high:[0.006,0.002,0.012], wet:1.0,  env:0.26, exp:1.12 }
@@ -7403,7 +7705,7 @@ function syncGlows(){
     if (i < Math.min(base, 1)) continue;
     const g = _gl[i - Math.min(base, 1)], L = lightPool[i];
     if (!g || !state.cinematic) continue;
-    L.position.copy(g.p); L.color.copy(g.c); L.distance = state.era === 5 ? 17 : 24; L.intensity = state.era === 5 ? 1.7 : 3.0;
+    L.position.copy(g.p); L.color.copy(g.c); L.distance = INDOOR ? 19 : state.era === 5 ? 17 : 24; L.intensity = INDOOR ? (state.era === 2 ? 1.6 : 2.3) : state.era === 5 ? 1.7 : 3.0;
   }
 }
 
@@ -7444,9 +7746,9 @@ const Weather = {
   sync:function(){
     if (!this.group) return;
     const c = state.cinematic, e = state.era;
-    this.rain.visible = this.splash.visible = c && e === 5;
+    this.rain.visible = this.splash.visible = c && e === 5 && !INDOOR;
     this.motes.visible = c && e === 0;
-    const mistOn = c && (e === 2 || e === 5 || e === 0), col = e === 2 ? new THREE.Color(0.42,0.36,0.34) : e === 5 ? new THREE.Color(0.10,0.12,0.24) : new THREE.Color(0.9,0.62,0.36);
+    const mistOn = c && !INDOOR && (e === 2 || e === 5 || e === 0), col = e === 2 ? new THREE.Color(0.42,0.36,0.34) : e === 5 ? new THREE.Color(0.10,0.12,0.24) : new THREE.Color(0.9,0.62,0.36);
     this.mist.forEach(function(s){ s.visible = mistOn; s.material.color.copy(col); s.material.opacity = e === 2 ? 0.75 : e === 5 ? 0.5 : 0.22; });
   },
   update:function(dt, t){
@@ -7486,7 +7788,7 @@ function textPlane(lines, w, h, cssBg, cssFg, k){
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
   return new THREE.Mesh(new THREE.PlaneGeometry(w,h), new THREE.MeshBasicMaterial({ map:t, color:new THREE.Color(k,k,k), transparent:true, side:THREE.DoubleSide }));
 }
-const PILLAR = [-25.5, 25.5];
+const PILLAR = K.pillar;
 function dressEra(era, group, rt){
   const spots = [];
   for (let k=0;k<8;k++) spots.push(polar(k*PI/4 + 0.24, 30));
@@ -7587,7 +7889,7 @@ const _pv = new THREE.Vector3(), _fw = new THREE.Vector3(), _cp = new THREE.Vect
 function camPose(x, z, yaw, pitch, out){
   const gy = (Hero.y === null ? groundHeight(x, z) : Hero.y);
   if (!state.tps || !Hero.ch){ return out.set(x, gy + 1.7, z); }
-  const tall = camera.aspect < 1, side = tall ? 0.72 : 1.0, dist = tall ? 5.0 : 4.3;
+  const tall = camera.aspect < 1, side = tall ? 0.8 : 1.15, dist = tall ? 5.6 : 4.9;
   _pv.set(x + Math.cos(yaw)*side, gy + 1.72, z - Math.sin(yaw)*side);
   const p = Math.max(-0.75, Math.min(0.6, pitch));
   _fw.set(-Math.sin(yaw)*Math.cos(p), Math.sin(p), -Math.cos(yaw)*Math.cos(p));
@@ -7599,6 +7901,7 @@ function camPose(x, z, yaw, pitch, out){
     if (hit){ d = Math.max(0.5, k - dist/7); break; }
   }
   out.copy(_pv).addScaledVector(_fw, -d);
+  if (INDOOR){ out.x = Math.max(-INDOOR.hx, Math.min(INDOOR.hx, out.x)); out.z = Math.max(-INDOOR.hz, Math.min(INDOOR.hz, out.z)); }
   out.y = Math.max(out.y, groundHeight(out.x, out.z) + 0.35);
   return out;
 }
@@ -7622,7 +7925,7 @@ let talkCam = null, fovWant = 60, focusWant = 0, shake = 0;
 function setTalkCam(id){
   const ch = GAME.npc[id]; if (!ch) return;
   const p = ch.holder.position, dx = player.x - p.x, dz = player.z - p.z, d = Math.hypot(dx, dz) || 1, a = Math.atan2(dx, dz) + 0.22;
-  const H = NPCS[id].robot ? 1.05 : 1.38, tall = camera.aspect < 1, D = tall ? 2.7 : 2.35;
+  const H = NPCS[id].bird ? 0.28 : NPCS[id].anim === 'Sit_Floor_Idle' ? 0.95 : NPCS[id].robot ? 1.05 : 1.38, tall = camera.aspect < 1, D = tall ? 3.1 : 2.7;
   talkCam = { id:id, k:0, from:camera.position.clone(), q0:camera.quaternion.clone(),
     pos:new THREE.Vector3(p.x + Math.sin(a)*D, p.y + H + 0.08, p.z + Math.cos(a)*D), face:new THREE.Vector3(p.x, p.y + H, p.z), drop: tall ? 0.66 : 0.40, push:0, pushWant:0 };
   fovWant = tall ? 46 : 40; focusWant = 1;
@@ -7649,7 +7952,7 @@ function updateLens(dt){
 const Film = {
   on:false, shots:null, i:0, t:0, done:null,
   start:function(shots, done){
-    this.on = true; this.shots = shots; this.i = -1; this.done = done; state.view = 'film';
+    this.on = true; Object.keys(GAME.spot).forEach(function(k){ GAME.spot[k].g.visible = false; }); this.shots = shots; this.i = -1; this.done = done; state.view = 'film';
     document.body.classList.add('film'); $('filmSkip').style.display = 'block'; this.next();
   },
   next:function(){
@@ -7670,19 +7973,12 @@ const Film = {
   update:function(dt){ this.t += dt; const s = this.shots[this.i]; if (this.t >= s.d){ this.next(); if (!this.on) return; } else this.pose(this.t/s.d); },
   end:function(){
     if (!this.on) return; this.on = false; document.body.classList.remove('film'); $('filmSkip').style.display = 'none'; $('filmCap').classList.remove('in');
-    fovWant = baseFov; camera.fov = baseFov; camera.updateProjectionMatrix(); state.view = 'walk';
+    fovWant = baseFov; camera.fov = baseFov; camera.updateProjectionMatrix(); state.view = 'walk'; refreshMarkers();
     const f = this.done; this.done = null; if (f) f();
   }
 };
 const T0 = TERRACE_Y;
-const OPENING = [
-  { era:0, d:4.6, a:[-74,9,60], b:[-60,6.5,50], l:[0,12,0], fov:44, cue:220, cap:'1350. A seal of gold is hidden under a stair, and a family swears to guard it.' },
-  { era:2, d:4.4, a:[-47,3.2,60], b:[-51,2.6,54], l:[-46,1.6,46], fov:44, cue:246.9, cap:'1920. Tram engineers dig, and find what should have stayed buried.' },
-  { era:5, d:4.6, a:[16,8.6,40], b:[9,6.6,31], l:[0,T0+2.4,17], fov:42, cue:293.7, cap:'2030. Rain on the Grand Dome. The seal has been here for seven hundred years.' },
-  { d:4.2, a:[1.9,T0+2.0,21.6], b:[0.9,T0+1.65,20.6], l:[0,T0+1.4,18.5], fov:36, cue:277.2, cap:'Tonight, it isn’t. No alarm. No broken glass.' },
-  { d:4.8, a:[-21,T0+1.2,31], b:[-22.6,T0+1.7,29.4], l:[PILLAR[0],T0+2.2,PILLAR[1]], fov:42, cue:185, cap:'And the Founders’ pillar, silent for centuries, has begun to hum.' }
-];
-
+const OPENING = K.opening;
 /* ============================ v4: career, ranks and badges ============================ */
 const RANKS = [
   { xp:0,    name:'Rookie Constable', icon:'🔰', perk:'Your career begins' },
@@ -7694,8 +7990,9 @@ const RANKS = [
 ];
 const BADGES = {
   closed:  { icon:'🪷', name:'Case Closed',    how:'Solve The Lotus Seal' },
+  marigold:{ icon:'🌼', name:'Good Neighbour', how:'Solve Murder at the Marigold' },
   flawless:{ icon:'💎', name:'Flawless',       how:'Win the confrontation without losing a heart' },
-  liar:    { icon:'🎤', name:'Lie Detector',   how:'Break all three false testimonies' },
+  liar:    { icon:'🎤', name:'Lie Detector',   how:'Break every false testimony in one case' },
   paradox: { icon:'🌀', name:'Paradox Hunter', how:'Open all three Time Locks' },
   complete:{ icon:'🗂️', name:'Nothing Missed', how:'Find every clue in one case' },
   swift:   { icon:'⚡', name:'Fast as Light',  how:'Solve the case in under 20 minutes' },
@@ -7715,12 +8012,7 @@ function cleanNick(s){ return String(s || '').replace(/[^\p{L}\p{N} ._-]/gu, '')
 function refreshRank(){ const r = RANKS[Career.level()]; const e = $('introRank'); if (e) e.textContent = r.icon + ' ' + r.name + ' · ' + Career.d.xp + ' XP'; }
 
 /* ============================ roles ============================ */
-const ROLES = {
-  historian:   { icon:'📜', name:'Historian',    home:0, duty:['e0'],    job:'Works 1350. Questions the mason and the Khans, reads the old stones.' },
-  engineer:    { icon:'⚙️', name:'Engineer',     home:2, duty:['e2'],    job:'Works 1920. Questions the tram crew and maps the tunnel.' },
-  forensics:   { icon:'🔬', name:'Forensics',    home:5, duty:['tools'], job:'Works 2030. Uses the UV torch, scanner and Chrono-Echo.' },
-  interrogator:{ icon:'🎤', name:'Interrogator', home:5, duty:['lies'],  job:'Works 2030. The only one who can break a lying witness.' }
-};
+const ROLES = K.roles;
 const DUTY_NAME = { e0:'historian', e2:'engineer', tools:'forensics', lies:'interrogator' };
 /* A duty belongs to its specialist while that player is here. If nobody has the role, anyone may do it. */
 function owner(duty){ if (!Net.on || !duty) return null; const r = DUTY_NAME[duty]; if (Net.me.r === r) return null; return Net.others().find(function(p){ return p.r === r; }) || null; }
@@ -7807,10 +8099,10 @@ function peerCarrier(code, create){
 function linkNote(bad){ document.body.classList.toggle('relink', bad); if (!bad) toast('📡 Back with your team', 2400); }
 /* A phone may also reload the page outright: remember the room so one tap returns to it. */
 const ROOM_KEY = 'chronoDetective.lastRoom';
-function rememberRoom(){ try { localStorage.setItem(ROOM_KEY, JSON.stringify({ c:Net.code, h:Net.isHost, r:Net.me.r, st:Net.started, u:Net.uid, t:Date.now() })); } catch(_){} }
+function rememberRoom(){ try { localStorage.setItem(ROOM_KEY, JSON.stringify({ c:Net.code, h:Net.isHost, r:Net.me.r, st:Net.started, k:CASE_ID, u:Net.uid, t:Date.now() })); } catch(_){} }
 function lastRoom(){ try { const d = JSON.parse(localStorage.getItem(ROOM_KEY) || 'null'); return d && /^[A-Z]{4}$/.test(d.c) && Date.now() - d.t < 6*3600e3 ? d : null; } catch(_){ return null; } }
 function forgetRoom(){ try { localStorage.removeItem(ROOM_KEY); } catch(_){} }
-function inviteURL(){ return location.origin + location.pathname + '?room=' + Net.code; }
+function inviteURL(){ return location.origin + location.pathname + '?case=' + CASE_ID + '&room=' + Net.code; }
 function invite(){
   const u = inviteURL(), t = 'Join my case in Chrono Detective. Room ' + Net.code;
   if (navigator.share) navigator.share({ title:'Chrono Detective', text:t, url:u }).catch(function(){});
@@ -7824,7 +8116,7 @@ function drawQR(){
 }
 let wakeLock = null;
 function keepAwake(){ if (navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').then(function(w){ wakeLock = w; }, function(){}); }
-const PINGS = { here:'📍 Come to me', found:'🔍 I found something', help:'🆘 I need help', lock:'🌀 Meet at the Founders’ pillar', nice:'👏 Nice work!', accuse:'⚖️ Ready to accuse?', conf:'⚖️ is confronting the culprit', part:'📣 shared what they see at the Time Lock' };
+const PINGS = { here:'📍 Come to me', found:'🔍 I found something', help:'🆘 I need help', lock:K.lockIcon + ' Meet at ' + K.lockSay, nice:'👏 Nice work!', accuse:'⚖️ Ready to accuse?', conf:'⚖️ is confronting the culprit', part:'📣 shared what they see at the Time Lock' };
 const Net = {
   on:false, started:false, code:'', c:null, joinT:0, me:{}, peers:{}, bodies:{}, n:0, lastPos:0, seen:{}, lobbyUnsub:null,
   others:function(){ const s = this; return Object.keys(s.peers).map(function(k){ return s.peers[k]; }); },
@@ -7834,7 +8126,7 @@ const Net = {
     return (inClaude ? claudeCarrier(code) : peerCarrier(code, create)).then(function(c){
       s.c = c; s.isHost = !!create; s.on = true; s.started = false; s.code = code; s.joinT = Date.now(); s.peers = {}; s.seen = {}; s.begun = false;
       const L = lastRoom(), back = resume && L && L.c === code && L.r; s.uid = resume && L && L.u || Math.random().toString(36).slice(2, 12);
-      s.me = { v:4, u:s.uid, n:Career.d.nick || 'Detective', r:back || null, rd:!!back, j:s.joinT, rk:Career.level() };
+      s.me = { v:5, cs:CASE_ID, u:s.uid, n:Career.d.nick || 'Detective', r:back || null, rd:!!back, j:s.joinT, rk:Career.level() };
       c.set(s.me); c.onPeers(function(list){ s.receive(list); });
       if (!back) rememberRoom();
       if (back && L.st && create) startCoop();
@@ -7845,7 +8137,7 @@ const Net = {
   clean:function(p){
     const num = function(v, lim){ return typeof v === 'number' && isFinite(v) ? Math.max(-lim, Math.min(lim, v)) : 0; };
     const ids = function(a, ok){ return Array.isArray(a) ? a.slice(0,40).filter(function(x){ return typeof x === 'string' && ok(x); }) : []; };
-    return { u:typeof p.u === 'string' ? p.u.slice(0, 12) : '', n:cleanNick(p.n) || 'Detective', r:Object.prototype.hasOwnProperty.call(ROLES, p.r) ? p.r : null, rd:!!p.rd, st:!!p.st, j:num(p.j, 1e14), rk:Math.min(RANKS.length-1, Math.max(0, num(p.rk, 9)|0)),
+    return { cs:p.cs === 2 ? 2 : 1, u:typeof p.u === 'string' ? p.u.slice(0, 12) : '', n:cleanNick(p.n) || 'Detective', r:Object.prototype.hasOwnProperty.call(ROLES, p.r) ? p.r : null, rd:!!p.rd, st:!!p.st, j:num(p.j, 1e14), rk:Math.min(RANKS.length-1, Math.max(0, num(p.rk, 9)|0)),
       e:CASE_ERAS.indexOf(p.e) >= 0 ? p.e : 5, x:num(p.x,150), z:num(p.z,150), a:num(p.a,10), m:num(p.m,2)|0,
       c:ids(p.c, function(x){ return Object.prototype.hasOwnProperty.call(CLUES, x); }), b:ids(p.b, function(x){ return Object.prototype.hasOwnProperty.call(NPCS, x); }), d:ids(p.d, function(x){ return DEDUCTIONS.some(function(q){ return q.id === x; }); }),
       k:ids(p.k, function(x){ return LOCKS.some(function(q){ return q.id === x; }); }), sh:ids(p.sh, function(x){ return /^k[123]:(seq|tab)$/.test(x); }), s:!!p.s,
@@ -7854,11 +8146,13 @@ const Net = {
   receive:function(list){
     if (!list){ if (this.on){ this.drop(); toast('📡 Connection to your team was lost. You can carry on alone.', 5200); } return; }
     const s = this, now = {};
-    list.forEach(function(q){ if (!q.me && q.p && q.p.v === 4) now[q.id] = s.clean(q.p); });
+    list.forEach(function(q){ if (!q.me && q.p && q.p.v === 5) now[q.id] = s.clean(q.p); });
     // someone who reloaded leaves a stale copy behind for a moment: keep only the newest, and never my own
     Object.keys(now).forEach(function(a){ const A = now[a]; if (!A || !A.u) return; if (A.u === s.uid){ delete now[a]; return; } Object.keys(now).forEach(function(b){ if (b !== a && now[b].u === A.u && now[b].j < A.j) delete now[b]; }); });
     Object.keys(s.peers).forEach(function(id){ if (!now[id]){ const again = Object.keys(now).some(function(k){ return now[k].u && now[k].u === s.peers[id].u; }); if (s.started && !again) toast('👋 <b>' + escHTML(s.peers[id].n) + '</b> left. Their duties are open to everyone.', 4200); s.removeBody(id); } });
     Object.keys(now).forEach(function(id){ if (!s.peers[id] && s.started) toast('🕵️ <b>' + escHTML(now[id].n) + '</b> joined the case', 3600); });
+    const other = Object.keys(now).map(function(k){ return now[k]; }).find(function(p){ return p.cs !== CASE_ID; });
+    if (other){ if (!s.started && other.j < s.me.j){ const c = s.code; s.drop(); toast('🌼 This room is on another case. Opening it…', 3000); setTimeout(function(){ switchCase(other.cs, 'room:' + c); }, 500); return; } Object.keys(now).forEach(function(k){ if (now[k].cs !== CASE_ID) delete now[k]; }); }
     s.peers = now;
     // one role per player: the earlier arrival keeps it
     if (s.me.r){ const c = s.others().find(function(p){ return p.r === s.me.r && (p.j < s.me.j); }); if (c && !s.started){ s.set({ r:null, rd:false }); toast(escHTML(c.n) + ' took that role first. Pick another.'); } }
@@ -7902,7 +8196,7 @@ const Net = {
     const ghost = p.e !== state.era;
     if (b.ghost !== ghost){
       b.ghost = ghost;
-      b.ch.root.traverse(function(o){ if (o.isMesh){ if (!o.userData.solid) o.userData.solid = o.material; o.material = ghost ? timeGhostMat() : o.userData.solid; o.castShadow = !ghost; } });
+      b.ch.root.traverse(function(o){ if (o.isMesh && !o.isSkinnedMesh){ o.visible = false; return; } if (o.isMesh){ if (!o.userData.solid) o.userData.solid = o.material; o.material = ghost ? timeGhostMat() : o.userData.solid; o.castShadow = !ghost; } });
       if (b.sub){ b.ch.holder.remove(b.sub); b.sub = null; }
       if (ghost){ b.sub = nameSprite('ECHO · ' + ERAS[p.e].year, null); b.sub.position.y = 2.68; b.sub.scale.set(1.1,0.275,1); b.ch.holder.add(b.sub); b.subE = p.e; }
     } else if (ghost && b.subE !== p.e) b.ghost = null;
@@ -7917,7 +8211,7 @@ const Net = {
 };
 let _tgm = null;
 function timeGhostMat(){
-  if (!_tgm) _tgm = new THREE.MeshBasicMaterial({ color:new THREE.Color(0.10,0.55,1.05), transparent:true, opacity:0.42, depthWrite:false, blending:THREE.AdditiveBlending, skinning:true });
+  if (!_tgm) _tgm = ghostMat(0.10,0.55,1.05, 0.42);
   return _tgm;
 }
 
@@ -7933,7 +8227,7 @@ function openCoop(){
     getClaudeRoom().then(function(r){
       if (!r){ $('coopMsg').textContent = 'Live play isn’t available in this view. Sign in to Claude, or ask the owner to share the game with you.'; return; }
       Net.lobbyUnsub = r.onPeers(function(ch){
-        openRooms = []; ch.peers.forEach(function(p){ const o = p.presence && p.presence.open; if (!p.sameTab && o && typeof o === 'object' && /^[A-Z]{4}$/.test(o.c)) openRooms.push({ c:o.c, n:cleanNick(o.n) || 'Detective', k:Math.min(4, Math.max(1, o.k|0)) }); });
+        openRooms = []; ch.peers.forEach(function(p){ const o = p.presence && p.presence.open; if (!p.sameTab && o && typeof o === 'object' && /^[A-Z]{4}$/.test(o.c)) openRooms.push({ c:o.c, n:cleanNick(o.n) || 'Detective', k:Math.min(4, Math.max(1, o.k|0)), s:o.s === 2 ? 2 : 1 }); });
         renderLobby();
       });
     });
@@ -7959,7 +8253,7 @@ function joinRoom(code, create, tries, resume){
 let adKey = '';
 function advertise(){
   if (!inClaude || !claudeRoom) return;
-  const host = Net.on && !Net.others().some(function(p){ return p.j < Net.me.j; }), o = host && !Net.started && Net.size() < 4 ? { c:Net.code, n:Net.me.n, k:Net.size() } : null, key = JSON.stringify(o);
+  const host = Net.on && !Net.others().some(function(p){ return p.j < Net.me.j; }), o = host && !Net.started && Net.size() < 4 ? { c:Net.code, n:Net.me.n, k:Net.size(), s:CASE_ID } : null, key = JSON.stringify(o);
   if (key === adKey || (o === null && adKey === '')) return;
   adKey = key; claudeRoom.presence({ open:o }).catch(function(){});
 }
@@ -7969,7 +8263,7 @@ function renderLobby(){
   $('coopA').style.display = Net.on ? 'none' : 'block'; $('coopB').style.display = Net.on ? 'block' : 'none';
   if (!Net.on){
     const box = $('openRooms'); box.innerHTML = '';
-    openRooms.forEach(function(o){ const b = el('button', 'roomRow'); b.type = 'button'; b.append(el('b', '', o.n + '’s case'), el('span', '', o.k + ' of 4 · ' + o.c)); b.addEventListener('click', function(){ joinRoom(o.c, false); }); box.appendChild(b); });
+    openRooms.forEach(function(o){ const b = el('button', 'roomRow'); b.type = 'button'; b.append(el('b', '', (o.s === 2 ? '🌼 ' : '🪷 ') + o.n + '’s case'), el('span', '', o.k + ' of 4 · ' + o.c)); b.addEventListener('click', function(){ joinRoom(o.c, false); }); box.appendChild(b); });
     $('openHead').style.display = openRooms.length ? 'block' : 'none';
     return;
   }
@@ -7982,7 +8276,7 @@ function renderLobby(){
     const R = ROLES[id], who = all.find(function(p){ return p.r === id; });
     const b = el('button', 'roleCard' + (who ? (who.mine ? ' mine' : ' taken') : '')); b.type = 'button'; b.disabled = !!(who && !who.mine);
     const im = document.createElement('img'); im.src = GAME.portraits[id] || ''; im.alt = '';
-    const t = el('div', 'rt'); t.append(el('b', '', R.icon + ' ' + R.name), el('i', '', ERAS[R.home].year + ' AD'), el('span', '', R.job), el('em', '', who ? (who.mine ? 'You' : who.n) + (who.rd ? ' · ready ✓' : '') : 'Open'));
+    const t = el('div', 'rt'); t.append(el('b', '', R.icon + ' ' + R.name), el('i', '', ERAS[R.home].year + K.suffix), el('span', '', R.job), el('em', '', who ? (who.mine ? 'You' : who.n) + (who.rd ? ' · ready ✓' : '') : 'Open'));
     b.append(im, t); b.addEventListener('click', function(){ Net.set({ r:id, rd:true }); rememberRoom(); renderLobby(); }); grid.appendChild(b);
   });
   const wait = all.filter(function(p){ return !p.r; }).map(function(p){ return p.mine ? 'You' : p.n; });
@@ -7992,7 +8286,7 @@ function renderLobby(){
 function startCoop(){
   if (Net.started || !Net.me.r) return;
   Net.started = true; Net.seen = {};
-  Net.others(); SAVE_KEY = 'chronoDetective.case1.room.' + Net.code;
+  Net.others(); SAVE_KEY = 'chronoDetective.case' + CASE_ID + '.room.' + Net.code;
   resetGame(); const sv = loadSave(); if (sv) applySave(sv); 
   GAME.seed = 'room-' + Net.code; if (!sv) startBonus();
   document.body.classList.add('coop'); rememberRoom(); keepAwake();
@@ -8010,14 +8304,7 @@ function renderTeam(){
 
 /* ============================ the Time Locks: one puzzle, three centuries ============================ */
 const GLYPHS = [['🌙','moon'],['🐟','fish'],['👁️','eye'],['🔥','flame'],['🌊','wave'],['🐘','elephant'],['🌳','tree'],['⭐','star']];
-const LOCKS = [
-  { id:'k1', name:'The Star Cipher', seq:0, tab:2, inp:5, len:4, out:['1','2','3','4','5','6','7','8','9'], clue:'c_hg1',
-    seqT:'Four signs are carved around the pillar, in this order:', tabT:'A brass plate gives each sign a number:', inpT:'The holo-keypad wants four numbers.' },
-  { id:'k2', name:'The Live Current', seq:5, tab:0, inp:2, len:4, out:['🔴','🟠','🟡','🟢','🔵','🟣'], clue:'c_hg2',
-    seqT:'The hologram flashes four signs, in this order:', tabT:'Painted tiles give each sign a colour:', inpT:'Throw the coloured switches in the right order.' },
-  { id:'k3', name:'The Stone Heart', seq:2, tab:5, inp:0, len:5, out:['⬆️','↗️','➡️','↘️','⬇️','↙️','⬅️','↖️'], clue:'c_hg3',
-    seqT:'Five signs are punched into a tram ticket, in this order:', tabT:'The scanner gives each sign a direction:', inpT:'Turn the stone ring, one direction at a time.' }
-];
+const LOCKS = K.locks;
 function hashStr(s){ let h = 2166136261; for (let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function lockData(L){
   const r = mulberry(hashStr((GAME.seed || 'solo') + ':' + L.id)), pick = function(a, n){ a = a.slice(); const o = []; while (o.length < n) o.push(a.splice(Math.floor(r()*a.length), 1)[0]); return o; };
@@ -8039,7 +8326,7 @@ function lockPart(L, D, part){
 function renderLock(){
   const L = curLock(), box = $('lockBody'); box.innerHTML = '';
   $('lockPips').textContent = LOCKS.map(function(q){ return GAME.locks.has(q.id) ? '🟢' : '⚪'; }).join(' ');
-  if (!L){ $('lockName').textContent = 'The pillar is open'; ['c_hg1','c_hg2','c_hg3'].forEach(function(c){ const d = el('div', 'frag'); d.append(el('b', '', CLUES[c].icon + ' ' + CLUES[c].title), el('p', '', CLUES[c].text)); box.appendChild(d); }); return; }
+  if (!L){ $('lockName').textContent = K.lockName + ' is open'; LOCKS.map(function(q){ return q.clue; }).forEach(function(c){ const d = el('div', 'frag'); d.append(el('b', '', CLUES[c].icon + ' ' + CLUES[c].title), el('p', '', CLUES[c].text)); box.appendChild(d); }); return; }
   $('lockName').textContent = L.name;
   const D = lockData(L), e = state.era, duty = eraDuty(e), who = owner(duty);
   const map = el('div', 'lockMap'); [[L.seq,'the order'],[L.tab,'the key'],[L.inp,'the lock']].sort(function(a,b){ return a[0]-b[0]; }).forEach(function(m){ const c = el('div', m[0] === e ? 'on' : ''); c.append(el('b', '', String(ERAS[m[0]].year)), el('span', '', m[1])); map.appendChild(c); }); box.appendChild(map);
@@ -8049,12 +8336,12 @@ function renderLock(){
     const key = L.id + ':' + part; if (!GAME.seenParts.has(key)){ GAME.seenParts.add(key); saveGame(); }
     box.appendChild(lockPart(L, D, part));
     if (Net.on){ const b = el('div', 'btnPrimary', GAME.shared.has(key) ? '✓ Shared with your team' : '📣 Share this with my team'); b.addEventListener('click', function(){ if (GAME.shared.has(key)) return; GAME.shared.add(key); Net.push(); Net.say('part'); renderLock(); }); box.append(b, el('p', 'small', 'Or keep it unshared and call it out loud. That’s more fun on the same sofa.')); }
-    else box.appendChild(el('p', 'small', 'Noted. Your notebook will show this at the lock in ' + ERAS[L.inp].year + '.'));
+    else box.appendChild(el('p', 'small', 'Noted. Your notebook will show this at the lock ' + K.at + ' ' + ERAS[L.inp].year + '.'));
     return;
   }
   // the input side
   box.appendChild(el('p', 'lockAsk', L.inpT));
-  ['seq','tab'].forEach(function(p){ const yr = ERAS[p === 'seq' ? L.seq : L.tab].year; if (GAME.seenParts.has(L.id + ':' + p)) box.appendChild(lockPart(L, D, p)); else box.appendChild(el('p', 'lockMiss', (p === 'seq' ? '❔ The order is on this same pillar in ' : '❔ The key is on this same pillar in ') + yr + '.')); });
+  ['seq','tab'].forEach(function(p){ const yr = ERAS[p === 'seq' ? L.seq : L.tab].year; if (GAME.seenParts.has(L.id + ':' + p)) box.appendChild(lockPart(L, D, p)); else box.appendChild(el('p', 'lockMiss', (p === 'seq' ? '❔ The order is on ' + K.lockSay + ' ' + K.at + ' ' : '❔ The key is on ' + K.lockSay + ' ' + K.at + ' ') + yr + '.')); });
   const slots = el('div', 'slots'); for (let i=0;i<L.len;i++) slots.appendChild(el('span', lockIn[i] ? 'f' : '', lockIn[i] || '')); box.appendChild(slots);
   const pad = el('div', 'pad'); L.out.forEach(function(o){ const b = el('button', '', o); b.type = 'button'; b.addEventListener('click', function(){ if (Date.now() < lockCool || lockIn.length >= L.len) return; lockIn.push(o); AudioSys.pluck && AudioSys.pluck(300 + lockIn.length*60, 0.15, 0.5); if (lockIn.length === L.len) tryLock(L, D); else renderLock(); }); pad.appendChild(b); });
   const x = el('button', 'del', '⌫'); x.type = 'button'; x.addEventListener('click', function(){ lockIn.pop(); renderLock(); }); pad.appendChild(x); box.appendChild(pad);
@@ -8099,7 +8386,7 @@ function drawCard(badge){
   x.fillStyle = '#f0cc7e'; x.font = '600 38px Inter, "Apple Color Emoji","Noto Color Emoji", sans-serif'; x.fillText(R.name + ' · ' + Career.d.xp + ' XP', 540, 1202);
   const mates = Net.on ? Net.others().map(function(p){ return p.n; }) : [];
   if ((badge === 'duo' || badge === 'squad') && mates.length){ x.fillStyle = 'rgba(255,246,223,0.8)'; x.font = '500 32px Inter, sans-serif'; x.fillText('with ' + mates.join(', '), 540, 1250); }
-  x.fillStyle = 'rgba(255,246,223,0.55)'; x.font = '500 28px Inter, sans-serif'; x.fillText('One crime · three centuries · one team', 540, 1306);
+  x.fillStyle = 'rgba(255,246,223,0.55)'; x.font = '500 28px Inter, sans-serif'; x.fillText('One crime · three moments in time · one team', 540, 1306);
   return c;
 }
 let shareBadge = 'closed';
@@ -8119,10 +8406,11 @@ function resetGame(){
   if (GAME.uvPrints) GAME.uvPrints.visible = false; refreshMarkers(); updateCaseHUD();
 }
 function startBonus(){ const l = Career.level(); GAME.shards += l >= 5 ? 5 : l >= 1 ? 2 : 0; updateCaseHUD(); }
-const STARTS = { 0:[SW + 0.05, 77], 2:[SW + 0.03, 76], 5:null };
+const STARTS = K.starts;
 function placePlayer(era){
   const s = STARTS[era];
-  if (s){ const p = polar(s[0], s[1]); player.x = p.x; player.z = p.z; player.yaw = Math.atan2(p.x, p.z); } else { player.x = 4.5; player.z = 29; player.yaw = 0.36; }
+  if (s && INDOOR){ player.x = s[0]; player.z = s[1]; player.yaw = s[2]; }
+  else if (s){ const p = polar(s[0], s[1]); player.x = p.x; player.z = p.z; player.yaw = Math.atan2(p.x, p.z); } else { player.x = 4.5; player.z = 29; player.yaw = 0.36; }
   player.pitch = -0.07; Hero.y = null; Hero.yaw = player.yaw + PI;
 }
 let journeySound = true;
@@ -8152,12 +8440,12 @@ function wireV4(){
   $('filmSkip').addEventListener('click', function(){ Film.end(); });
   $('coopClose').addEventListener('click', function(){ if (Net.on && !Net.started){ Net.drop(); forgetRoom(); } advertise(); closeModal('coopModal'); });
   $('coopCreate').addEventListener('click', function(){ joinRoom(newCode(), true); });
-  $('coopBack').addEventListener('click', function(){ const L = lastRoom(); if (L) joinRoom(L.c, L.h, 9, true); });
+  $('coopBack').addEventListener('click', function(){ const L = lastRoom(); if (L && (L.k || 1) !== CASE_ID) switchCase(L.k || 1, 'back:' + L.c); else if (L) joinRoom(L.c, L.h, 9, true); });
   $('coopInvite').addEventListener('click', invite); if (inClaude) $('coopInvite').style.display = 'none';
   document.addEventListener('visibilitychange', function(){ if (Net.started) keepAwake(); });
   $('coopJoin').addEventListener('click', function(){ joinRoom($('codeIn').value, false); });
   $('codeIn').addEventListener('keydown', function(e){ if (e.key === 'Enter') joinRoom($('codeIn').value, false); });
-  $('roomCode').addEventListener('click', function(){ const t = inClaude ? Net.code : location.origin + location.pathname + '?room=' + Net.code; if (navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ toast('⧉ Copied'); }, function(){}); });
+  $('roomCode').addEventListener('click', function(){ const t = inClaude ? Net.code : inviteURL(); if (navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ toast('⧉ Copied'); }, function(){}); });
   $('coopStart').addEventListener('click', function(){ if ($('coopStart').classList.contains('ready')) startCoop(); else toast('Everyone needs a role first, and at least two detectives.'); });
   $('lockClose').addEventListener('click', closeLock); $('careerClose').addEventListener('click', function(){ closeModal('careerModal'); });
   $('shareClose').addEventListener('click', function(){ closeModal('shareModal'); }); $('shareSave').addEventListener('click', saveCard);
@@ -8165,6 +8453,199 @@ function wireV4(){
   ['here','found','help','lock','nice','accuse'].forEach(function(k){ const b = el('button', '', PINGS[k]); b.type = 'button'; b.addEventListener('click', function(){ Net.say(k); heroEmote(k === 'nice' ? 'Cheer' : 'Interact'); $('pings').classList.remove('open'); toast('Sent: ' + PINGS[k], 1800); }); $('pings').appendChild(b); });
   document.querySelectorAll('input').forEach(function(i){ i.addEventListener('keydown', function(e){ e.stopPropagation(); }); });
   if (/[?&]room=[A-Za-z]{4}/.test(location.search)) openCoop();
+  setupCase();
+}
+
+/* ============================ the Marigold: a glass-roofed atrium ============================ */
+const HX = 15, HZ = 11, HY = 14;
+const Room = { built:false, winMat:null, bulbs:[] };
+function cbox(w, h, d, mat, x, y, z, ry){ const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat); m.position.set(x,y,z); if (ry) m.rotation.y = ry; m.castShadow = m.receiveShadow = !!mat.isMeshStandardMaterial; return m; }
+function ccyl(r1, r2, h, n, mat, x, y, z){ const m = new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,n), mat); m.position.set(x,y,z); m.castShadow = m.receiveShadow = !!mat.isMeshStandardMaterial; return m; }
+function roomTex(w, h, draw){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = maxAniso; return t; }
+function wallMaterial(bays, seed){
+  const W = bays*200, H = 1120, fh = H/4, r = mulberry(seed), lit = [];
+  for (let f=0; f<4; f++) for (let b=0; b<bays; b++) lit.push(r());
+  const each = function(fn){ for (let f=0; f<4; f++) for (let b=0; b<bays; b++) fn(b*200, H - (f+1)*fh, f, lit[f*bays + b]); };
+  const arch = function(x, px, py, w, h){ x.beginPath(); x.moveTo(px, py+h); x.lineTo(px, py + w/2); x.arc(px + w/2, py + w/2, w/2, PI, 0); x.lineTo(px + w, py + h); x.closePath(); };
+  const map = roomTex(W, H, function(x){
+    const g = x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#2f7d7a'); g.addColorStop(1,'#1d5a5e'); x.fillStyle = g; x.fillRect(0,0,W,H);
+    x.strokeStyle = 'rgba(255,214,140,.16)'; x.lineWidth = 2; for (let k=-H; k<W; k+=36){ x.beginPath(); x.moveTo(k,0); x.lineTo(k+H,H); x.stroke(); x.beginPath(); x.moveTo(k+H,0); x.lineTo(k,H); x.stroke(); }
+    each(function(px, py, f, l){
+      x.fillStyle = '#e9b04c'; arch(x, px+44, py+44, 112, fh-54); x.fill();
+      if (f === 0 && l > 0.45){ x.fillStyle = l > 0.72 ? '#b8452f' : '#7c2f4c'; arch(x, px+54, py+54, 92, fh-64); x.fill(); x.fillStyle = 'rgba(0,0,0,.22)'; x.fillRect(px+66,py+130,30,60); x.fillRect(px+104,py+130,30,60); x.fillRect(px+66,py+204,68,48); x.fillStyle = '#ffe2a0'; x.beginPath(); x.arc(px+136,py+196,5,0,TAU); x.fill(); }
+      else { x.fillStyle = '#16323c'; arch(x, px+54, py+54, 92, fh-64); x.fill(); x.fillStyle = l > 0.6 ? '#d9774f' : '#c9a24e'; x.beginPath(); x.moveTo(px+54,py+84); x.quadraticCurveTo(px+86,py+150,px+56,py+fh-10); x.lineTo(px+54,py+fh-10); x.fill(); x.beginPath(); x.moveTo(px+146,py+84); x.quadraticCurveTo(px+114,py+150,px+144,py+fh-10); x.lineTo(px+146,py+fh-10); x.fill(); x.strokeStyle = '#e9b04c'; x.lineWidth = 5; x.beginPath(); x.moveTo(px+100,py+54); x.lineTo(px+100,py+fh-10); x.moveTo(px+54,py+130); x.lineTo(px+146,py+130); x.stroke(); }
+      x.fillStyle = '#e9b04c'; x.fillRect(px, py, 200, 12); x.fillStyle = '#c98a2e'; x.fillRect(px, py+12, 200, 5);
+    }); });
+  const em = roomTex(W, H, function(x){ x.fillStyle = '#000'; x.fillRect(0,0,W,H); each(function(px, py, f, l){ if (f === 0 && l > 0.45) return; if (l < 0.3) return; const g = x.createLinearGradient(0,py+54,0,py+fh); g.addColorStop(0,'#ffd58a'); g.addColorStop(1,'#d9772e'); x.fillStyle = g; arch(x, px+70, py+62, 60, fh-76); x.fill(); x.fillStyle = '#000'; x.fillRect(px+97,py+54,6,fh); x.fillRect(px+54,py+127,92,6); if (l > 0.82){ x.beginPath(); x.arc(px+88,py+190,13,0,TAU); x.fill(); x.fillRect(px+72,py+202,32,60); } }); });
+  return patchMaterial(new THREE.MeshStandardMaterial({ map:map, emissive:new THREE.Color(1,1,1), emissiveMap:em, emissiveIntensity:0.9, roughness:0.8 }));
+}
+function chairMesh(mat, x, z, ry){ const g = new THREE.Group(); g.position.set(x,0,z); g.rotation.y = ry; g.add(cbox(0.56,0.08,0.54,mat,0,0.5,0)); g.add(cbox(0.56,0.72,0.07,mat,0,0.88,-0.25)); [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(c){ g.add(cbox(0.06,0.5,0.06,MAT.wood,c[0]*0.23,0.25,c[1]*0.22)); }); return g; }
+function buildRoom(){
+  if (Room.built) return; Room.built = true;
+  const R = Room.root = new THREE.Group(); scene.add(R);
+  const velvet = stdMat({ roughness:0.9 }, '#8e2f3c'), teal = stdMat({ roughness:0.7 }, '#1f5e62'), cream = stdMat({ roughness:0.8 }, '#efe2c4'), dark = stdMat({ roughness:0.5 }, '#23262e');
+  Room.velvet = velvet; Room.cream = cream;
+  const floorT = roomTex(1500, 1100, function(x, w, h){
+    const s = 50; for (let i=0;i<w/s;i++) for (let j=0;j<h/s;j++){ x.fillStyle = (i+j)%2 ? '#e6d8b8' : '#2b5f63'; x.fillRect(i*s,j*s,s,s); x.fillStyle = 'rgba(255,255,255,' + (0.03*((i*7+j*13)%5)) + ')'; x.fillRect(i*s,j*s,s,s); }
+    x.save(); x.translate(w/2,h/2); x.fillStyle = '#f1e3c0'; x.beginPath(); x.arc(0,0,372,0,TAU); x.fill();
+    [[360,26,'#e0902c'],[290,20,'#f0b03c'],[215,16,'#d9662b'],[140,12,'#f6c65a']].forEach(function(l){ for (let k=0;k<l[1];k++){ x.save(); x.rotate(k*TAU/l[1]); x.fillStyle = l[2]; x.strokeStyle = 'rgba(90,40,10,.45)'; x.lineWidth = 3; x.beginPath(); x.moveTo(0,-l[0]*0.45); x.bezierCurveTo(l[0]*0.2,-l[0]*0.62,l[0]*0.13,-l[0]*0.95,0,-l[0]); x.bezierCurveTo(-l[0]*0.13,-l[0]*0.95,-l[0]*0.2,-l[0]*0.62,0,-l[0]*0.45); x.fill(); x.stroke(); x.restore(); } });
+    x.fillStyle = '#7a3b16'; x.beginPath(); x.arc(0,0,66,0,TAU); x.fill(); x.strokeStyle = '#1f5e62'; x.lineWidth = 12; x.beginPath(); x.arc(0,0,378,0,TAU); x.stroke(); x.restore();
+    x.strokeStyle = '#e0902c'; x.lineWidth = 16; x.strokeRect(24,24,w-48,h-48);
+  });
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(HX*2, HZ*2), stdMat({ map:floorT, roughness:0.32 }, null)); fl.material.color.setRGB(0.9,0.9,0.9); fl.rotation.x = -PI/2; fl.receiveShadow = true; R.add(fl);
+  const wA = wallMaterial(8, 11), wB = wallMaterial(6, 29); Room.win = [wA, wB];
+  [[HX*2,0,-HZ,0,wA],[HX*2,0,HZ,PI,wA],[HZ*2,-HX,0,PI/2,wB],[HZ*2,HX,0,-PI/2,wB]].forEach(function(w){ const m = new THREE.Mesh(new THREE.PlaneGeometry(w[0],HY), w[4]); m.position.set(w[1],HY/2,w[2]); m.rotation.y = w[3]; m.receiveShadow = true; R.add(m); });
+  const bal = [], rails = [];
+  [3.5,7,10.5].forEach(function(y){
+    [[HX*2,1.1,0,-HZ+0.55],[HX*2,1.1,0,HZ-0.55],[1.1,HZ*2,-HX+0.55,0],[1.1,HZ*2,HX-0.55,0]].forEach(function(b){ R.add(cbox(b[0],0.2,b[1],cream,b[2],y,b[3])); });
+    [[HX*2-2.2,0.07,0,-HZ+1.08],[HX*2-2.2,0.07,0,HZ-1.08],[0.07,HZ*2-2.2,-HX+1.08,0],[0.07,HZ*2-2.2,HX-1.08,0]].forEach(function(b){ R.add(cbox(b[0],0.07,b[1],MAT.brass,b[2],y+1.0,b[3])); });
+    for (let x=-HX+1.2;x<HX-1;x+=0.42){ rails.push(instMat(x,y+0.55,-HZ+1.08,0,0,0,1,1,1)); rails.push(instMat(x,y+0.55,HZ-1.08,0,0,0,1,1,1)); }
+    for (let z=-HZ+1.2;z<HZ-1;z+=0.42){ rails.push(instMat(-HX+1.08,y+0.55,z,0,0,0,1,1,1)); rails.push(instMat(HX-1.08,y+0.55,z,0,0,0,1,1,1)); }
+  });
+  R.add(instancedFrom(new THREE.CylinderGeometry(0.025,0.025,0.9,5), MAT.brass, rails, {}));
+  const cols = []; [-HX+1.1,-HX/2,HX/2,HX-1.1].forEach(function(x){ [-HZ+1.08,HZ-1.08].forEach(function(z){ cols.push(instMat(x,HY/2,z,0,0,0,1,1,1)); }); }); R.add(instancedFrom(new THREE.CylinderGeometry(0.17,0.2,HY,12), cream, cols, { shadow:true }));
+  for (let k=-5;k<=5;k++) [-1,1].forEach(function(s){ const b = cbox(0.12,0.16,HZ*1.09,MAT.lead,k*HX/5,HY+1.6,s*HZ/2); b.rotation.x = s*0.29; b.castShadow = false; R.add(b); });
+  R.add(cbox(HX*2,0.2,0.2,MAT.lead,0,HY+3.2,0));
+  // planters full of marigolds, and palms
+  const heads = [], cc = []; const pr = mulberry(5);
+  [[-13.2,-9.2],[13.2,9.4],[-13.2,9.4],[-4.6,-9.7],[4.6,-9.7],[-4.8,9.6],[5.2,9.6]].forEach(function(p, i){
+    R.add(cbox(1.5,0.62,0.8,teal,p[0],0.31,p[1])); R.add(cbox(1.56,0.08,0.86,MAT.brass,p[0],0.62,p[1]));
+    for (let k=0;k<26;k++){ heads.push(instMat(p[0]+(pr()-0.5)*1.3, 0.78+pr()*0.35, p[1]+(pr()-0.5)*0.62, pr(),pr(),0, 0.09+pr()*0.05,0.07+pr()*0.03,0.09+pr()*0.05)); cc.push(['#f59a1f','#ffbe2e','#e8641b'][k%3]); }
+    if (i % 2 === 0) for (let k=0;k<7;k++){ const lf = new THREE.Mesh(new THREE.ConeGeometry(0.16,1.7,4), MAT.foliage); lf.position.set(p[0]+Math.cos(k*0.9)*0.45,1.7+k*0.07,p[1]+Math.sin(k*0.9)*0.45); lf.rotation.set(Math.sin(k*0.9)*0.75,0,-Math.cos(k*0.9)*0.75); lf.castShadow = true; R.add(lf); }
+    colliders.push({ x:p[0], z:p[1], r:1.0 });
+  });
+  const fm = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1), patchMaterial(new THREE.MeshStandardMaterial({ color:0xffffff, roughness:0.9, flatShading:true })), heads.length); heads.forEach(function(m,i){ fm.setMatrixAt(i,m); fm.setColorAt(i,hexLin(cc[i])); }); R.add(fm);
+  // the long table
+  R.add(cbox(7.2,0.1,1.7,MAT.wood,0.4,0.9,0)); R.add(cbox(6.4,0.02,0.7,velvet,0.4,0.96,0)); [[-2.9,-0.6],[3.7,-0.6],[-2.9,0.6],[3.7,0.6]].forEach(function(c){ R.add(cbox(0.13,0.86,0.13,MAT.wood,c[0],0.43,c[1])); });
+  for (let k=0;k<4;k++) colliders.push({ x:-2.5+k*1.95, z:0, r:1.35 });
+  [[1.0,1.5,PI],[2.4,1.5,PI],[-0.6,-1.5,0],[1.0,-1.5,0],[2.4,-1.5,0]].forEach(function(c){ R.add(chairMesh(velvet,c[0],c[1],c[2])); });
+  [[0.9,0.5],[2.3,0.5],[1.0,-0.5],[-0.5,-0.5]].forEach(function(c){ R.add(ccyl(0.09,0.07,0.12,12,cream,c[0],1.02,c[1])); R.add(ccyl(0.16,0.13,0.02,14,cream,c[0],0.965,c[1])); });
+  for (let k=0;k<5;k++){ const p = cbox(0.3,0.006,0.4,cream,-1.0+k*1.0,0.965,(k%2?0.3:-0.25),k*0.7); R.add(p); }
+  // lift cage
+  const L = new THREE.Group(); L.position.set(-11.4,0,-8.6); R.add(L); colliders.push({ x:-11.4, z:-8.6, r:1.9 });
+  for (let k=0;k<20;k++) L.add(ccyl(0.03,0.03,HY-0.4,5,MAT.brass,Math.cos(k*TAU/20)*1.35,HY/2,Math.sin(k*TAU/20)*1.35)); [0.1,3.5,7,10.5].forEach(function(y){ const t = new THREE.Mesh(new THREE.TorusGeometry(1.35,0.07,6,32), MAT.brass); t.rotation.x = PI/2; t.position.y = y; L.add(t); }); L.add(ccyl(1.25,1.25,2.5,20,MAT.glass,0,1.5,0)); Room.cab = ccyl(1.2,1.2,0.14,20,MAT.wood,0,0.2,0); L.add(Room.cab);
+  // Dash's stage
+  R.add(cbox(3.6,0.35,3.6,MAT.wood,-12.2,0.17,-4.0)); const cur = new THREE.Group(); cur.position.set(-14.0,0,-4.0); R.add(cur); for (let k=0;k<14;k++) cur.add(ccyl(0.16,0.19,3.1,7,velvet,0,1.7,-1.75+k*0.27)); cur.add(cbox(0.3,0.3,4.2,MAT.brass,0,3.3,0)); R.add(ccyl(0.02,0.02,1.3,6,MAT.lead,-11.6,1.0,-3.6)); R.add(ccyl(0.07,0.05,0.16,8,dark,-11.6,1.7,-3.6)); [[-12.6,-5.2],[-12.6,-2.9],[-11.3,-4.0]].forEach(function(p){ colliders.push({ x:p[0], z:p[1], r:1.3 }); });
+  // Priya's calm space
+  R.add(cbox(1.1,0.05,2.3,stdMat({ roughness:0.95 }, '#d98bb0'),-10.6,0.03,5.6)); R.add(cbox(0.9,0.5,0.5,cream,-12.0,0.25,3.6)); const rl = new THREE.Mesh(new THREE.TorusGeometry(0.55,0.06,10,40), glowMat('#ffe9d6',2.4)); rl.position.set(-12.6,1.9,5.6); rl.rotation.y = PI/2; R.add(rl); R.add(ccyl(0.03,0.05,1.5,6,MAT.lead,-12.6,0.7,5.6)); Room.ring = rl; const gong = new THREE.Mesh(new THREE.CylinderGeometry(0.6,0.6,0.06,28), MAT.gold); gong.rotation.z = PI/2; gong.position.set(-13.4,1.3,7.4); R.add(gong); colliders.push({ x:-12.2, z:3.6, r:0.8 }, { x:-12.8, z:5.8, r:0.6 });
+  // Walter's corner
+  R.add(cbox(0.95,0.45,0.95,teal,10.3,0.3,-0.2)); R.add(cbox(0.25,1.2,0.95,teal,10.75,0.7,-0.2)); [-0.55,0.55].forEach(function(z){ R.add(cbox(0.9,0.65,0.18,teal,10.3,0.4,-0.2+z)); }); R.add(ccyl(0.4,0.4,0.06,18,MAT.wood,10.2,0.75,1.3)); R.add(ccyl(0.05,0.12,0.72,8,MAT.wood,10.2,0.37,1.3)); for (let k=0;k<5;k++) R.add(cbox(0.34,0.07,0.26,k%2?velvet:stdMat({ roughness:0.8 }, '#2f6b3c'),10.1,0.82+k*0.07,1.35,k*0.2)); R.add(ccyl(0.2,0.12,0.2,12,glowMat('#8dffb0',1.6),10.45,1.18,1.15)); R.add(cbox(1.0,2.6,2.6,MAT.wood,14.2,1.3,0.4)); for (let j=0;j<4;j++) for (let k=0;k<11;k++) R.add(cbox(0.3,0.42,0.15,[velvet,teal,cream,MAT.brass][(j*3+k)%4],13.75,0.5+j*0.62,-0.7+k*0.22)); colliders.push({ x:10.6, z:-0.2, r:1.0 }, { x:10.2, z:1.3, r:0.6 }, { x:14.0, z:0.4, r:1.6 });
+  // Coco's control room
+  R.add(cbox(2.4,0.08,0.9,dark,12.0,0.9,8.2)); R.add(cbox(0.08,0.9,0.8,dark,10.9,0.45,8.2)); R.add(cbox(0.08,0.9,0.8,dark,13.1,0.45,8.2)); Room.screens = []; [[11.4,0.3],[12.2,0],[13.0,-0.3]].forEach(function(p,i){ const s = textPlane([[['WI-FI: NO','UPTIME 100%','LIFT: SULKING'][i],0.42,'800 66px monospace'],[['ask nicely','drama 98%','again'][i],0.7,'500 44px monospace']],0.76,0.5,'#071a24',['#ff6fc4','#5ff2d6','#ffd45e'][i],1.7); s.position.set(p[0],1.35,8.35); s.rotation.y = PI + p[1]; R.add(s); Room.screens.push(s); }); R.add(cbox(0.7,2.0,0.8,dark,13.9,1.0,6.4)); Room.leds = []; for (let k=0;k<12;k++){ const l = cbox(0.02,0.05,0.4,glowMat(k%3?'#38ff9c':'#ff4fb0',2.6),13.54,0.3+k*0.14,6.4); R.add(l); Room.leds.push(l); } const bb = new THREE.Mesh(new THREE.SphereGeometry(0.62,18,12), stdMat({ roughness:0.95 }, '#f0a12a')); bb.scale.y = 0.6; bb.position.set(9.0,0.36,8.6); bb.castShadow = true; R.add(bb); colliders.push({ x:12.0, z:8.3, r:1.3 }, { x:13.9, z:6.4, r:0.9 }, { x:9.0, z:8.6, r:0.7 });
+  // parrot perch, breaker panel, neon sign, chandelier
+  R.add(ccyl(0.03,0.05,1.2,7,MAT.brass,4.6,0.6,-4.6)); R.add(ccyl(0.32,0.36,0.06,16,MAT.brass,4.6,0.04,-4.6)); const pb = ccyl(0.03,0.03,0.8,7,MAT.wood,4.6,1.2,-4.6); pb.rotation.z = PI/2; R.add(pb); colliders.push({ x:4.6, z:-4.6, r:0.6 });
+  R.add(cbox(1.3,1.5,0.18,MAT.steel,11.6,1.6,-10.75)); Room.brk = textPlane([['SMART BREAKER',0.25,'800 58px monospace'],['20:02  OFF',0.52,'800 78px monospace'],['20:06  ON',0.78,'800 78px monospace']],1.05,1.05,'#140406','#ff5a4a',1.6); Room.brk.position.set(11.6,1.62,-10.6); R.add(Room.brk);
+  Room.sign = textPlane([['THE MARIGOLD',0.66,'700 52px Cinzel, Georgia, serif']],9.4,1.5,'rgba(0,0,0,0)','#ffdf9a',2.6); Room.sign.position.set(0,5.5,-HZ+1.2); R.add(Room.sign);
+  const ch = Room.chand = new THREE.Group(); ch.position.set(0,7.6,0); R.add(ch); ch.add(ccyl(0.04,0.04,8,6,MAT.brass,0,4.6,0)); [[2.0,16,0],[1.35,12,0.7],[0.7,8,1.3]].forEach(function(q){ const t = new THREE.Mesh(new THREE.TorusGeometry(q[0],0.06,8,48), MAT.brass); t.rotation.x = PI/2; t.position.y = q[2]; ch.add(t); for (let k=0;k<q[1];k++){ const b = new THREE.Mesh(new THREE.SphereGeometry(0.1,10,8), Room.bulbM || (Room.bulbM = glowMat('#ffd691',2.6))); b.position.set(Math.cos(k*TAU/q[1])*q[0],q[2]+0.16,Math.sin(k*TAU/q[1])*q[0]); ch.add(b); } });
+  const lm = []; [[-HX+1,-HZ+1],[HX-1,-HZ+1],[HX-1,HZ-1],[-HX+1,HZ-1]].forEach(function(c){ for (let j=1;j<17;j++){ const f = j/17; lm.push(instMat(c[0]*(1-f), 10.2 + (9.2-10.2)*f - Math.sin(f*PI)*1.4, c[1]*(1-f), 0,0,0, 1,1,1)); } }); Room.stringM = glowMat('#ffb75a',2.2); R.add(instancedFrom(new THREE.SphereGeometry(0.075,8,6), Room.stringM, lm, {}));
+  // the lobby clock
+  const C = new THREE.Group(); C.position.set(0,0,-10.1); R.add(C); C.add(cbox(1.9,4.6,0.9,MAT.wood,0,2.3,0)); C.add(cbox(2.2,0.3,1.1,MAT.brass,0,0.15,0)); C.add(cbox(2.2,0.25,1.1,MAT.brass,0,4.65,0)); const rim = new THREE.Mesh(new THREE.TorusGeometry(0.72,0.07,10,44), MAT.gold); rim.position.set(0,3.6,0.5); C.add(rim); C.add(cbox(0.95,1.9,0.06,MAT.glass,0,1.6,0.48)); Room.pend = new THREE.Group(); Room.pend.position.set(0,2.5,0.42); Room.pend.add(ccyl(0.02,0.02,1.4,6,MAT.brass,0,-0.7,0)); const bob = ccyl(0.2,0.2,0.05,24,MAT.gold,0,-1.4,0); bob.rotation.x = PI/2; Room.pend.add(bob); C.add(Room.pend); colliders.push({ x:0, z:-10.1, r:1.5 });
+}
+function clockFace(txt){ const m = roomTex(256,256,function(x){ x.fillStyle = '#fff4d8'; x.beginPath(); x.arc(128,128,126,0,TAU); x.fill(); x.strokeStyle = '#4a2c12'; for (let k=0;k<12;k++){ x.save(); x.translate(128,128); x.rotate(k*TAU/12); x.lineWidth = k%3 ? 4 : 9; x.beginPath(); x.moveTo(0,-112); x.lineTo(0,-94); x.stroke(); x.restore(); } const p = txt.split(':').map(Number), a = [(p[0]%12 + p[1]/60)/12*TAU, p[1]/60*TAU]; [[a[0],58,11],[a[1],88,6]].forEach(function(h){ x.save(); x.translate(128,128); x.rotate(h[0]); x.lineWidth = h[2]; x.lineCap = 'round'; x.beginPath(); x.moveTo(0,14); x.lineTo(0,-h[1]); x.stroke(); x.restore(); }); }); const f = new THREE.Mesh(new THREE.CircleGeometry(0.68,40), new THREE.MeshBasicMaterial({ map:m, color:new THREE.Color(1.15,1.05,0.9) })); return f; }
+function hourglassMesh(s){ const g = new THREE.Group(); [0,0.36].forEach(function(y){ g.add(ccyl(0.13,0.13,0.03,18,MAT.gold,0,y,0)); }); const a = new THREE.Mesh(new THREE.ConeGeometry(0.1,0.17,18,1,true), MAT.glass); a.position.y = 0.1; g.add(a); const b = a.clone(); b.rotation.x = PI; b.position.y = 0.27; g.add(b); const sand = new THREE.Mesh(new THREE.ConeGeometry(0.075,0.1,14), glowMat('#6ff0ff',2.6)); sand.position.y = 0.075; g.add(sand); for (let k=0;k<3;k++) g.add(ccyl(0.01,0.01,0.34,5,MAT.gold,Math.cos(k*TAU/3)*0.115,0.18,Math.sin(k*TAU/3)*0.115)); g.scale.setScalar(s || 1); return g; }
+function dressMarigold(era, group, rt){
+  buildRoom();
+  const f = clockFace(ERAS[era].year); f.position.set(0,3.6,-9.58); group.add(f);
+  const hit = hitSphere(1.6, { lock:1 }); hit.position.set(0,1.8,-9.6); group.add(hit);
+  const lights = [new THREE.Vector3(0,7.8,0), new THREE.Vector3(-9,3.1,-9.4), new THREE.Vector3(9,3.1,-9.4), new THREE.Vector3(-9,3.1,9.4), new THREE.Vector3(9,3.1,9.4)];
+  if (era !== 2){ lights.forEach(function(p, i){ addGlow(rt, group, p, '#ffcb85', i ? 0.95 : 1.7, i ? 3.2 : 7.5); if (i) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.17,12,10), Room.bulbM); s.position.copy(p); group.add(s); } }); addGlow(rt, group, new THREE.Vector3(10.4,1.4,1.1), '#8dffb0', 0.8, 2.0); addGlow(rt, group, new THREE.Vector3(-12.3,1.9,5.6), '#ffe0ea', 0.9, 2.6); const sc = coneMesh('#ffe6b0',6.4,1.5,0.09); sc.position.set(-8.4,7,-1.4); aimCone(sc,new THREE.Vector3(-12.0,0.3,-4.0)); group.add(sc); }
+  addGlow(rt, group, new THREE.Vector3(12.2,1.4,8.0), '#ff7ac8', 0.9, 2.6);
+  addGlow(rt, group, new THREE.Vector3(0,3.6,-9.2), '#6ff0ff', era === 2 ? 1.5 : 0.7, era === 2 ? 5 : 3);
+  const cup = new THREE.Group(); cup.position.set(-2.5,0.96,0.1); cup.add(ccyl(0.17,0.13,0.02,16,Room.cream,0,0.01,0)); cup.add(ccyl(0.1,0.075,0.13,14,Room.cream,0,0.08,0)); cup.add(ccyl(0.088,0.088,0.01,14,stdMat({ roughness:0.3 }, '#6b3a16'),0,0.135,0)); group.add(cup);
+  const hg = hourglassMesh(1.25); hg.position.set(-2.0,0.96,-0.35); group.add(hg); if (era) addGlow(rt, group, new THREE.Vector3(-2.0,1.15,-0.35), '#6ff0ff', 0.7, 1.5);
+  const chair = chairMesh(Room.velvet, -3.75, 0, PI/2); group.add(chair);
+  for (let k=0;k<(era === 0 ? 5 : 5);k++){ group.add(ccyl(0.05,0.05,0.17,10,stdMat({ roughness:0.25 }, '#5b4bb0'),-12.3+k*0.16,0.59,3.6)); }
+  if (era === 2){
+    addGlow(rt, group, new THREE.Vector3(11.6,1.7,-10.3), '#ff4634', 1.5, 3.4); addGlow(rt, group, new THREE.Vector3(-1.2,0.5,2.9), '#ffa54a', 1.2, 2.6); const cd = ccyl(0.05,0.05,0.22,8,Room.cream,-1.2,0.11,2.9), fl = new THREE.Mesh(new THREE.ConeGeometry(0.035,0.13,7), glowMat('#ffb04a',4)); fl.position.set(-1.2,0.3,2.9); group.add(cd); group.add(fl);
+    [-5,3].forEach(function(x){ const m = coneMesh('#8fb0ff',15,3.2,0.05); m.position.set(x,15.5,-2); aimCone(m,new THREE.Vector3(x+2.5,0,1)); group.add(m); });
+  }
+  if (era === 5){
+    [[-3.2,1.3],[-1.5,1.35],[-3.9,-1.0]].forEach(function(p,k){ const m = new THREE.Mesh(new THREE.ConeGeometry(0.17,0.3,4), stdMat({ roughness:0.6 }, '#f2c51d')); m.position.set(p[0],0.15,p[1]); m.rotation.y = PI/4; group.add(m); const n = textPlane([[String(k+1),0.76,'900 360px Inter, sans-serif']],0.15,0.15,'rgba(0,0,0,0)','#fff2b0',1.3); n.position.set(p[0],0.4,p[1]); group.add(n); });
+    const pc = [[-5.2,-1.7],[-5.2,1.6]], tm = glowMat('#ffd21f',1.15); pc.concat([[-2.0,-2.4]]).forEach(function(p){ group.add(ccyl(0.04,0.05,1.0,7,MAT.steel,p[0],0.5,p[1])); }); [[pc[0],pc[1]],[pc[0],[-2.0,-2.4]]].forEach(function(s){ const dx = s[1][0]-s[0][0], dz = s[1][1]-s[0][1], m = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(dx,dz),0.07,0.01), tm); m.position.set((s[0][0]+s[1][0])/2,0.88,(s[0][1]+s[1][1])/2); m.rotation.y = -Math.atan2(dz,dx); group.add(m); });
+    addGlow(rt, group, new THREE.Vector3(1.5,2.4,10.2), '#ff2038', 1.5, 6); const ge = rt.glows[rt.glows.length-1]; rt.updaters.push(function(dt,t){ const c = hexLin(Math.sin(t*5) > 0 ? '#ff2038' : '#2f62ff'); ge.c.copy(c).multiplyScalar(1.4); ge.sp.material.color.copy(c); });
+  }
+  if (era !== 5) [[1.0,1.42,PI,'Mage',{ hue:30, sat:0.8, light:1.05, skin:0.8 },['Mage_Hat','Mage_Cape']],[2.4,1.42,PI,'Knight',{ hue:120, sat:0.7, light:0.9, skin:0.55 },['Knight_Helmet','Knight_Cape']],[1.0,-1.42,0,'Rogue',{ hue:-60, sat:0.7, light:1.1, skin:0.9 },['Rogue_Cape']],[2.4,-1.42,0,'Barbarian',{ hue:80, sat:0.6, light:0.8, skin:0.62 },['Barbarian_Hat','Barbarian_Cape','Mug']]].forEach(function(e, i){ const c = makeCharacter(e[3],{ hide:e[5], tint:e[4], height:1.7, noBlob:true }); if (!c) return; c.holder.position.set(e[0],0,e[1]); c.holder.rotation.y = e[2]; c.play('Sit_Chair_Idle',0.01); c.mixer.update(i*0.6); group.add(c.holder); rt.updaters.push(function(dt){ c.mixer.update(dt); }); });
+  rt.updaters.push(function(dt, t){
+    const on = era !== 2, flick = era === 5 ? 0.86 + 0.14*Math.sin(t*1.3) : 1;
+    Room.win.forEach(function(m){ m.emissiveIntensity = on ? (era === 5 ? 0.75 : 0.95) : 0.02; });
+    Room.bulbM.color.copy(hexLin('#ffd691')).multiplyScalar(on ? 2.4*flick : 0.03); Room.stringM.color.copy(hexLin('#ffb75a')).multiplyScalar(on ? 2.0*flick : 0.03); Room.ring.material.color.setScalar(on ? 2.2 : 0.05); Room.sign.material.color.setScalar(on ? 1.9*flick : 0.06); Room.brk.material.color.setScalar(on ? 0.5 : 1.5 + Math.sin(t*6)*0.5);
+    Room.leds.forEach(function(l,k){ l.visible = Math.sin(t*(3+k%4)+k*2) > -0.4; }); Room.pend.rotation.z = Math.sin(t*2.2)*0.16; Room.chand.rotation.y = Math.sin(t*0.2)*0.05;
+    Room.cab.position.y = era === 0 ? 0.2 + (Math.sin(t*0.25)*0.5+0.5)*9 : 3.4; hg.rotation.y = t*0.3;
+  });
+}
+/* ---------- a figure crosses the dark in twelve steps ---------- */
+function playEcho2(done){
+  const E = K.echo, slow = GAME.gadgets.echo >= 2 ? 0.72 : 1, ghost = makeCharacter(E.model, { hide:E.hide, height:1.72, noBlob:true });
+  flyTo(new THREE.Vector3(E.stand[0],0,E.stand[1]), new THREE.Vector3(E.look[0],E.look[1],E.look[2]), 1.2); GAME.echoing = true;
+  if (!ghost){ GAME.echoing = false; done(); return; }
+  const gm = ghostMat(0.22,1.1,2.1, 0.6); ghost.root.traverse(function(o){ if (o.isMesh && !o.isSkinnedMesh){ o.visible = false; return; } if (o.isMesh){ o.material = gm; o.castShadow = false; } });
+  const rt = eraObjs[state.era], T = [4.2/slow, 1.6/slow, 4.0/slow]; rt.group.add(ghost.holder); ghost.holder.position.set(E.from[0],0,E.from[1]); let t = 0, ph = -1, last = 0;
+  setTimeout(function(){ fx('echo', E.caption, (T[0]+T[1]+T[2])*1000 + 300); }, 1100);
+  const up = function(dt){
+    t += dt; let k = t - 1.2, p = 0; if (k < 0) return; while (p < 3 && k > T[p]){ k -= T[p]; p++; }
+    if (p !== ph){ ph = p; if (p === 0 || p === 2){ ghost.play('Walking_A',0.2); ghost.holder.rotation.y = p ? PI/2 : -PI/2; } if (p === 1){ ghost.play('Interact',0.2,true); ghost.holder.rotation.y = -PI*0.8; } }
+    const f = p < 3 ? k/T[p] : 1; ghost.mixer.update(dt*slow*0.9); gm.opacity = 0.5 + Math.sin(t*9)*0.1;
+    if (p === 0){ ghost.holder.position.x = E.from[0] + (E.to[0]-E.from[0])*f; const n = Math.min(12, Math.floor(f*12)+1); if (n !== last){ last = n; $('fxCap').textContent = E.caption + ' · ' + n; AudioSys.pluck && AudioSys.pluck(150 + n*8, 0.12, 0.25); } }
+    if (p === 2) ghost.holder.position.x = E.to[0] + (E.from[0]-E.to[0])*f;
+    if (p >= 3){ rt.updaters.splice(rt.updaters.indexOf(up),1); rt.group.remove(ghost.holder); GAME.echoing = false; done(); }
+  }; rt.updaters.push(up);
+}
+function spawnHourglass(){ const g = hourglassMesh(3.4), rt = eraObjs[state.era]; g.position.set(-2.4,1.0,0); rt.group.add(g); addGlow(rt, rt.group, new THREE.Vector3(-2.4,2.0,0), '#6ff0ff', 2, 5); const t0 = G.uTime.value; rt.updaters.push(function(dt,t){ const k = Math.min(1,(t-t0)/3); g.position.y = 1.0 + k*0.7; g.rotation.y = t*0.8; g.rotation.x = k >= 1 ? 0 : k*TAU; }); AudioSys.chime(); }
+/* ---------- Mr. Biscuit ---------- */
+function makeBiscuit(){
+  const g = new THREE.Group(), r = new THREE.Group(); g.add(r); const red = stdMat({ roughness:0.75 }, '#d8432c'), yel = stdMat({ roughness:0.75 }, '#f2b52a'), blu = stdMat({ roughness:0.75 }, '#2f6fd0'), wht = stdMat({ roughness:0.7 }, '#fbf3e2'), blk = stdMat({ roughness:0.25 }, '#15151a');
+  const ball = function(m, x,y,z, sx,sy,sz, p){ const o = new THREE.Mesh(new THREE.SphereGeometry(1,22,16), m); o.position.set(x,y,z); o.scale.set(sx,sy,sz); o.castShadow = true; (p || r).add(o); return o; };
+  ball(red,0,0.24,0,0.15,0.21,0.14); ball(yel,0,0.21,0.045,0.105,0.15,0.105); const h = new THREE.Group(); h.position.y = 0.47; r.add(h); ball(red,0,0,0,0.13,0.125,0.125,h);
+  [-1,1].forEach(function(s){ ball(wht,s*0.075,0.015,0.075,0.055,0.06,0.05,h); ball(blk,s*0.085,0.02,0.118,0.022,0.026,0.016,h); const w = ball(blu,s*0.15,0.24,-0.02,0.045,0.17,0.10); w.rotation.z = s*0.16; const w2 = ball(yel,s*0.158,0.31,-0.01,0.042,0.085,0.09); w2.rotation.z = s*0.16; ball(yel,s*0.05,0.03,0.05,0.022,0.03,0.05); });
+  const bk = new THREE.Mesh(new THREE.ConeGeometry(0.05,0.13,10), blk); bk.position.set(0,-0.02,0.15); bk.rotation.x = PI*0.72; h.add(bk);
+  for (let k=0;k<3;k++){ const f = new THREE.Mesh(new THREE.ConeGeometry(0.028,0.17,7), yel); f.position.set((k-1)*0.035,0.14,-0.03); f.rotation.set(-0.45,0,(1-k)*0.3); h.add(f); const t = ball([blu,red,blu][k],(k-1)*0.05,-0.03,-0.13,0.03,0.2,0.02); t.rotation.x = 0.5; }
+  let t = 0, act = 0; return { holder:g, root:r, clips:[], cur:null, curName:'', head:null, play:function(n){ if (n !== 'Idle') act = 1.1; }, mixer:{ timeScale:1, update:function(dt){ t += dt; act = Math.max(0, act - dt); h.rotation.y = Math.sin(t*0.9)*0.5*(act ? 0.2 : 1); h.rotation.z = Math.sin(t*1.7)*0.14; h.rotation.x = act ? Math.sin(t*16)*0.22 : 0; r.position.y = act ? Math.abs(Math.sin(t*10))*0.05 : 0; } } };
+}
+/* ---------- glasses, pearls, headphones: small things that make a person ---------- */
+function dressUp(ch, list){
+  if (!ch.head || !list) return; ch.holder.updateMatrixWorld(true);
+  const hp = new THREE.Vector3(); ch.head.getWorldPosition(hp); ch.holder.worldToLocal(hp); const q = ch.root.scale.x/0.5;
+  const add = function(o, x, y, z){ o.position.set(hp.x+x*q, hp.y+y*q, hp.z+z*q); o.scale.multiplyScalar(q); ch.holder.add(o); o.updateMatrixWorld(true); ch.head.attach(o); };
+  list.forEach(function(a){
+    if (a === 'glasses'){ const g = new THREE.Group(); [-1,1].forEach(function(s){ const r = new THREE.Mesh(new THREE.TorusGeometry(0.072,0.011,8,24), MAT.lead); r.position.x = s*0.098; g.add(r); }); g.add(cbox(0.055,0.014,0.014,MAT.lead,0,0.01,0)); add(g,0,0.185,0.262); }
+    if (a === 'headset'){ const b = new THREE.Mesh(new THREE.TorusGeometry(0.31,0.028,8,28,PI), MAT.plastic); add(b,0,0.22,0); [-1,1].forEach(function(s){ const e = ccyl(0.09,0.09,0.07,16,glowMat('#ffcf4a',0.9),0,0,0); e.rotation.z = PI/2; add(e,s*0.31,0.2,0); }); }
+    if (a === 'pearls') for (let k=0;k<13;k++){ const t = (k/12-0.5)*2.6, p = new THREE.Mesh(new THREE.SphereGeometry(0.032,10,8), MAT.marble); add(p,Math.sin(t)*0.19,-0.03-Math.cos(t)*0.05,Math.cos(t)*0.19); }
+    if (a === 'bow'){ const m = stdMat({ roughness:0.6 }, '#c23a2e'); [-1,1].forEach(function(s){ const c = new THREE.Mesh(new THREE.ConeGeometry(0.05,0.1,4), m); c.rotation.z = s*PI/2; add(c,s*0.055,-0.06,0.205); }); }
+    if (a === 'scarf'){ const m = stdMat({ roughness:0.9 }, '#e0a92e'), t = new THREE.Mesh(new THREE.TorusGeometry(0.17,0.06,10,26), m); t.rotation.x = PI/2; add(t,0,-0.03,0.02); add(cbox(0.1,0.3,0.04,m,0,0,0),0.08,-0.17,0.2); }
+    if (a === 'band'){ const t = new THREE.Mesh(new THREE.TorusGeometry(0.262,0.024,8,36), stdMat({ roughness:0.8 }, '#3fd0a8')); t.rotation.x = PI/2 - 0.12; add(t,0,0.33,0.0); }
+  });
+}
+/* ============================ the residents' phones (case 2) ============================ */
+const Chat = { t:'g', wrongN:0 };
+function chatOpen(){ return !!K.chat && needsMet(K.chat.needs); }
+function chatNew(th){ return th.msgs.some(function(m){ return m[4] && !has(m[4]); }); }
+function openChat(){
+  if (!K.chat) return;
+  if (!chatOpen()){ toast('📱 The phones are still with the residents. Examine the empty chair first, at 21:10.'); return; }
+  renderChat(); $('chatTip').textContent = 'Tap a message that doesn’t add up.'; openModal('chatModal');
+}
+function renderChat(){
+  const tabs = $('chatTabs'), list = $('chatList'), C = K.chat, th = C.threads.find(function(q){ return q.id === Chat.t; }); tabs.innerHTML = ''; list.innerHTML = '';
+  C.threads.forEach(function(q){ const o = owner(q.duty), b = el('button', (q === th ? 'on ' : '') + (o ? 'lock ' : '') + (chatNew(q) && !o ? 'new' : ''), q.icon); b.type = 'button'; b.setAttribute('aria-label', q.name); b.addEventListener('click', function(){ Chat.t = q.id; renderChat(); $('chatTip').textContent = 'Tap a message that doesn’t add up.'; }); tabs.appendChild(b); });
+  $('chatName').textContent = th.name; $('chatSub').textContent = th.sub;
+  const o = owner(th.duty); if (o){ list.appendChild(el('p', 'lockNo', ROLES[o.r].icon + ' ' + o.n + ', your ' + ROLES[o.r].name + ', is holding this phone. Ask what’s on it.')); return; }
+  const own = { b:'B', c:'C', p:'P', d:'D' }[th.id];
+  th.msgs.forEach(function(m){
+    const w = C.who[m[0]], b = el('button', 'cm' + (m[0] === own ? ' own' : '') + (m[4] && has(m[4]) ? ' got' : '')); b.type = 'button';
+    if (w[0]){ const n = el('b', '', w[0]); n.style.color = w[1]; b.appendChild(n); } b.append(el('span', '', m[2]), el('small', '', m[1] + (m[3] ? ' · ' + m[3] : '')));
+    b.addEventListener('click', function(){
+      if (m[4]){ if (has(m[4])){ $('chatTip').textContent = 'Already on your board: ' + CLUES[m[4]].title + '.'; return; } addClue(m[4], true); b.classList.add('got'); renderChat(); $('chatTip').textContent = CLUES[m[4]].icon + ' Got it. New clue: ' + CLUES[m[4]].title + '.'; setTimeout(function(){ showClueCard(m[4], true); }, 450); }
+      else { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); $('chatTip').textContent = C.wrong[Chat.wrongN++ % C.wrong.length]; }
+    }); list.appendChild(b);
+  });
+}
+function setupCase(){
+  document.body.classList.toggle('case2', CASE_ID === 2);
+  document.querySelectorAll('[data-k]').forEach(function(e){ e.textContent = { title:K.title, tag:'Case ' + K.n + ' · ' + K.title, end:K.endTitle, lock:K.lockName }[e.dataset.k]; });
+  [1,2].forEach(function(n){ const b = $('case' + n); b.classList.toggle('on', n === CASE_ID); b.addEventListener('click', function(){ if (n !== CASE_ID) switchCase(n); }); });
+  $('btnChat').addEventListener('click', openChat); $('chatClose').addEventListener('click', function(){ closeModal('chatModal'); });
+  let go = null; try { go = sessionStorage.getItem('cd.go'); sessionStorage.removeItem('cd.go'); } catch(_){}
+  if (go){ const m = /^(room|back):([A-Z]{4})$/.exec(go); openCoop(); if (m && Career.d.nick){ const L = lastRoom(); if (m[1] === 'back' && L) joinRoom(L.c, L.h, 9, true); else joinRoom(m[2], false); } else if (m) $('codeIn').value = m[2]; }
 }
 
 /* ============================ boot ============================ */
@@ -8188,7 +8669,7 @@ function precompile(){
     safe('Grinding pigments · procedural PBR textures', function(){ buildTextures(); buildMaterials(); });
     const assetsP = settle(loadAssets());
     await nextFrame(); setLoad(26);
-    safe('Raising the polygonal citadel', buildCity);
+    if (!INDOOR) safe('Raising the polygonal citadel', buildCity);
     await nextFrame(); setLoad(40);
     safe('Charging the chrono-lens', buildWarpFX);
     await nextFrame(); setLoad(52);
