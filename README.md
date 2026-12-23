@@ -13,6 +13,8 @@ Runs in any modern browser on phone, tablet or computer. No install.
 ## How multiplayer works
 Players connect browser to browser (WebRTC). The first player hosts the room. [PeerJS](https://peerjs.com)'s public server only introduces the browsers to each other. Some mobile and office networks block direct links, so home Wi-Fi is the most reliable. If someone leaves the page, *Return to room* brings them back to the same case.
 
+On phones and tablets the game aims for 30 frames a second and rests when nothing is happening. *More › ⚡* switches between Battery saver, Balanced and Smooth.
+
 Ranks, badges and saves stay in each player's own browser.
 
 ## Credits
